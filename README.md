@@ -6,7 +6,7 @@ A person says what is going on in plain words, answers questions about facts the
 
 ## Open it
 
-Open `ahwal/index.html` in a browser. No build, no server, no network. Nothing is stored; answers vanish when the page closes.
+Open `ahwal/index.html` in a browser. No build, no server, no network. Answers are never stored; they vanish when the page closes or is sealed with «ختم». The only thing kept on the device is the date of the day's first opening, so the basmala is not skippable once a day.
 
 ## What is here
 
@@ -15,7 +15,8 @@ Open `ahwal/index.html` in a browser. No build, no server, no network. Nothing i
 | `asl/ahwal.json` | The curated source: 7 doors, 36 fact questions, 35 situations (وجوه). References only, no Qur'an text. **Edit this.** |
 | `adawat/bina2.py` | Build: resolves every reference against the corpus and stops if a cited wording is not in the cited āyah. |
 | `adawat/tanzil/` | The Qur'an text, verbatim from Tanzil. |
-| `ahwal/` | The page (`index.html`, `ahwal.js`), generated data (`bayanat.js`), fonts. |
+| `ahwal/` | The page (`index.html`, `ahwal.js`), generated data (`bayanat.js`), the written basmala and ḥamd (`khatt.js`), prayer times (`mawaqit.js`), fonts. |
+| `adawat/khatt.py` | Generates `khatt.js` from Amiri. |
 | `jard/مراجعة الوجوه.md` | Review sheet: every situation with its resolved āyāt, conditions, source kind and root counts. **Review this.** |
 | `jard/القلب والفؤاد.md`, `الصدر.md`, `النفس.md` | Exhaustive inventory of every heart, chest and soul word in the Qur'an with the state roots near it. |
 | `jard/الإنسان.md` | Every āyah that mentions الإنسان, with the āyah after it. |
@@ -62,17 +63,35 @@ The build aligns Tanzil's words with the corpus's words so that an excerpt can b
 
 ## Design
 
-Built from «الديوان — نظام الهيئة» (tokens of 18 Dec 2026): قرطاس and مداد only, Amiri for the interface, Amiri Quran for āyāt alone, underline controls with no frames, reading column of 640px, Arabic-Indic digits throughout. No red, yellow or green: those roles are reserved for grammar, time and growth, and none of them occurs here.
+Built from «الديوان — نظام الهيئة» (18 Dec 2026) and audited against the DIWAN Visual Spec and أصول القرارات. The law there is that every visual decision carries a basis, and what has none is not built.
 
-| Decision | Grounding |
-|---|---|
-| The person confirms the state («أهذا حالك؟») | `[نص]` القيامة ١٤–١٥ → `[استنباط]` the person is the witness over themselves |
-| Order: state, refuge, what follows | `[استنباط]` from the athar's shape; the athar itself is `[قيد التحقيق]` |
-| Answers نعم / لا / لا أدري | The Dīwān's own مثبت / منفي / غير معلوم |
-| The result sits under the question that raised it | The owner's rule: case data beside the click |
-| Day and night chosen by the reader | The system's interim rule, until prayer times are wired |
+### أصول هذا الباب
 
-Not done: the slowly written basmala (static here), and switching by prayer time.
+| القرار | الأصل | الوسم |
+|---|---|---|
+| تُفتح الصفحة بكتابة البسملة على مهل، النقطة أولًا ثم الباء ثم سائرها؛ أول فتحٍ في اليوم لا يُتخطّى | المواصفة البصرية §١؛ وهيئتها هيئة `fatiha.js` في الديوان | من المواصفة |
+| «ختم»: يُكتب الحمد ثم يجتمع في نقطة، وتُمحى الأجوبة | المواصفة §١ (يونس ١٠) | من المواصفة؛ ومحو الأجوبة عنده `[استنباط]` |
+| لا لون غير القرطاس والمداد | نظام الهيئة: الأحمر للنحو، والأصفر للوقت، والأخضر للنماء، وليس في الباب واحدٌ منها | من النظام |
+| الصفحة نهارٌ من الفجر إلى المغرب وليلٌ بعده، بلا زرّ، بمواقيت القاهرة | المواصفة §٣ (البقرة ١٨٧)؛ والحساب منقول من `mawaqit.js` | من المواصفة |
+| تحت عنوان كل صفحة خطٌّ مبسوط ونقطةٌ تحته | المواصفة §٧: «لكل صفحةٍ خطّ باء»؛ §٢: «الباء ألف مبسوطة» | من المواصفة. موضع النقطة تحت وسطه كنقطة الباء `[استنباط]`؛ المواصفة تجعلها «الآن» على خط اليوم، وليس هنا خط يوم |
+| نقطة مدادٍ في الهامش لكل سؤالٍ أُجيب | المواصفة §٢: «فعلٌ مشهود واحد = نقطة مداد» | `[استنباط]`: عدُّ الجواب فعلًا مشهودًا منّي |
+| يبدأ كل وجهٍ بنقطةٍ يمتدّ منها خطّ، ثم يُكتب نصّه من يمينه، مرةً واحدة | المواصفة §٦: «الأشكال تُبنى من النقطة إلى الألف إلى الشكل، مرةً واحدة»؛ §٧: «لكل شكلٍ نقطة مركز» | من المواصفة؛ وكتابة النص بالكشف من اليمين `[استنباط]` |
+| لا زاوية مستديرة ولا أيقونة ولا إطار؛ الأفعال كلمةٌ تحتها خطّ | المواصفة §٢؛ نظام الهيئة «الرسم» | من المواصفة |
+| البياض يفصل بين الأسئلة، لا الخطوط | المواصفة §٤: «much empty paper» | من المواصفة |
+| الترتيب: الحال، فالمفزع، فما يعقبها | هيئة أثر «عجبتُ لمن… كيف لا يفزع إلى… بعقبها» | `[استنباط]`، والأثر نفسه `[قيد التحقيق]` |
+| صاحب الحال هو الذي يؤكّد: «أهذا حالك؟» | «بَلِ ٱلْإِنسَٰنُ عَلَىٰ نَفْسِهِۦ بَصِيرَةٌ» (القيامة ١٤) | `[نص]` ← `[استنباط]` |
+| الأجوبة: نعم، لا، لا أدري | مثبت / منفي / غير معلوم في أصول الجانب الإنساني (المجلد الأول) | من الديوان |
+| ما ظهر بجوابٍ يُوضع تحت سؤاله | أصل صاحب الديوان: المعطيات بجوار موضع إدخالها | من أصوله |
+| اسم «الأبواب» للمداخل | اصطلاح الديوان (أبواب الفتوحات، `button.bab`) | `[قيد التحقيق]`: لم أجد له نصًّا بعينه |
+
+كل ما وُسم `[استنباط]` موقوفٌ على إقرار صاحب الديوان.
+
+### Not built, and why
+
+- **Ink density and feathering (§4).** The Dīwān's own ink treatment lives in its `app.js`, which I could not fetch intact; I left the text plain rather than approximate it.
+- **Tense as ink density (§4).** Awaits the owner's approval in the system itself.
+- **The five prayer-time palettes.** Awaiting their texts in the system; the two interim palettes are used.
+- **The basmala outlines** are generated from Amiri by `adawat/khatt.py`, in the same data shape as the Dīwān's `khatt.js`. On merge, the Dīwān's file replaces it.
 
 ## What the stress test found
 
