@@ -24,7 +24,8 @@
   --sath2:color-mix(in srgb,var(--qirtas) 92%,var(--midad));
   --fasila-1:4px; --fasila-2:10px; --fasila-3:16px; --fasila-4:22px; --fasila-5:36px;
   --safha:640px; --lams:44px;
-  --nuqta:10px;            /* النقطة: بها تُقاس المسافة عن الهامش وسُمك الباء */
+  --u:2px;                 /* النقطة: سُبع ألف Amiri عند ٢٠ بكسل (١٣٫٩٢ ÷ ٧ = ١٫٩٩). بها يُقاس كل شيء */
+  --nuqta:calc(4 * var(--u)); /* النقطة المرسومة: أربع نقاط، لتُرى؛ استثناءٌ مقصود */
   --tartil:1100ms;         /* وتيرة الكتابة */
   --naskh:"Amiri","Traditional Arabic","Sakkal Majalla",serif;
   --mushaf:"Amiri Quran","Amiri",serif;
@@ -49,7 +50,7 @@ p,h1,h2,h3,h4{margin:0}
 /* النقطة والباء */
 .nuqta{display:block;width:var(--nuqta);height:var(--nuqta);fill:currentColor;flex:none}
 .ba2{margin:var(--fasila-3) 0 0}
-.ba2 i{display:block;height:2px;background:var(--midad)}
+.ba2 i{display:block;height:var(--u);background:var(--midad)}
 .ba2 .nuqta{margin:var(--fasila-2) auto 0}
 
 /* الأفعال: كلمةٌ بالمداد وخطٌّ تحتها */
@@ -97,6 +98,8 @@ a:hover{text-decoration-color:var(--midad)}
 .jawab{min-height:var(--lams);min-width:var(--lams);color:var(--midad-khafi);border-bottom:2px solid transparent;white-space:nowrap}
 .jawab:hover{color:var(--midad)}
 .jawab[aria-pressed="true"]{color:var(--midad);font-weight:700;border-bottom-color:var(--midad)}
+.asl .fi3l{color:var(--midad-khafi);min-height:var(--lams)}
+.aslNass{margin-bottom:var(--fasila-3)}
 .tanbih{font-size:16px;line-height:26px;color:var(--midad-khafi);margin-top:var(--fasila-1)}
 
 /* الوجه: يبدأ بنقطةٍ يمتدّ منها خطّ، ثم يُكتب ما تحته */

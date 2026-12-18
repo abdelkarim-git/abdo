@@ -220,6 +220,9 @@
             class: 'jawab', 'data-m': `j:${q}:${qima}`, 'aria-pressed': String(j === qima),
             onclick: () => { hal.ajwiba[q] = j === qima ? undefined : qima; irsim(); },
           }, lafz))),
+        // أصل السؤال: الآية التي أُخذ لفظه منها
+        el('p', { class: 'asl saghir khafi' }, 'أصله: ', zirrFath('u:' + q, B.usul[q].u, B.usul[q].u)),
+        hal.maftuh['u:' + q] ? el('div', { class: 'aslNass' }, shahid(B.usul[q], 'us:' + q)) : null,
         taht,
         zahira.map(wajh));
     });
@@ -230,7 +233,11 @@
       el('h1', { class: 'unwan', tabindex: '-1' }, b.ism),
       el('p', { class: 'wasf khafi saghir' }, b.wasf),
       ba2(),
-      el('p', { class: 'bayan saghir khafi' }, 'أجب عمّا تعلمه. وما لا تدريه فقل فيه: لا أدري.'),
+      // كل بابٍ يُفتح بحالٍ ذكره القرآن، قبل أي سؤال
+      el('div', { class: 'sadr' },
+        el('p', { class: 'saghir khafi' }, 'حالٌ ذكره القرآن'),
+        shahid(b.mithal, 'm:' + b.id)),
+      el('p', { class: 'bayan saghir khafi' }, 'أجب عمّا تعلمه. وما لا تدريه فقل فيه: لا أدري. ولكل سؤالٍ أصلٌ من آية.'),
       el('div', { class: 'as2ila' }, as2ila),
     ];
   }

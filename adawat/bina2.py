@@ -233,6 +233,22 @@ def ibni_ahwal(asl, mushaf):
             khata2(f'سؤال لا باب له: {q}')
 
     siyaq = set()
+
+    def athbit(x):
+        s_, a_ = map(int, x['m'].split(':'))
+        for d in range(-2, 3):
+            if (s_, a_ + d) in mushaf.ayat:
+                siyaq.add((s_, a_ + d))
+        return x
+
+    # كل سؤالٍ له أصل: آيةٌ فيها لفظه. وكل بابٍ يُفتح بحالٍ ذكره القرآن.
+    usul = {}
+    for q, v in as2ila.items():
+        if not v.get('asl'):
+            khata2(f'سؤال بلا أصل: {q}')
+        usul[q] = athbit(mushaf.hall(v['asl']))
+    abwab = [dict(b, mithal=athbit(mushaf.hall(b['mithal']))) for b in abwab]
+    nusus = {q: v['nass'] for q, v in as2ila.items()}
     judhur = {}
     wujuh = []
     ma3ruf = set()
@@ -262,12 +278,7 @@ def ibni_ahwal(asl, mushaf):
                 khata2(f"الجذر «{r}» في {w['id']} ليس في المدونة")
             judhur[w['id']].append({'j': r, 'kalimat': k, 'ayat': a, 'lemmat': lem.most_common()})
         for haql in ('tasmiya', 'mafza3', 'ya3qubuha', 'nazair'):
-            out[haql] = [mushaf.hall(r) for r in w.get(haql, [])]
-            for x in out[haql]:
-                s, a = map(int, x['m'].split(':'))
-                for d in range(-2, 3):
-                    if (s, a + d) in mushaf.ayat:
-                        siyaq.add((s, a + d))
+            out[haql] = [athbit(mushaf.hall(r)) for r in w.get(haql, [])]
         if not out['tasmiya']:
             khata2(f"الوجه {w['id']} بلا آيةٍ تسمّيه")
         wujuh.append(out)
@@ -283,7 +294,8 @@ def ibni_ahwal(asl, mushaf):
         '_judhur': judhur,
         'ism': asl['ism'],
         'shahid': shahid,
-        'as2ila': as2ila,
+        'as2ila': nusus,
+        'usul': usul,
         'abwab': abwab,
         'wujuh': wujuh,
         'ihalat': asl['ihalat'],
@@ -307,7 +319,11 @@ def waraqat_muraja3a(b):
             if all(q in bab['as2ila'] for q in w['shurut']):
                 bab_of[bab['id']].append(w)
     for bab in b['abwab']:
-        L += [f"## {bab['ism']}", '', bab['wasf'], '']
+        m = bab['mithal']
+        L += [f"## {bab['ism']}", '', bab['wasf'], '', f"**حالٌ ذكره القرآن** ({m['u']}{'، من الآية' if m['juz2'] else ''}):", '', f"> {m['n']}", '',
+              '| السؤال | أصله | لفظ الأصل |', '|---|---|---|']
+        L += [f"| {b['as2ila'][q]} | {b['usul'][q]['u']} | {b['usul'][q]['n']} |" for q in bab['as2ila']]
+        L.append('')
         for w in bab_of[bab['id']]:
             if w['id'] in dhukira:
                 L += [f"### {w['ism']}", '', f"سبق في باب «{dhukira[w['id']]}».", '']

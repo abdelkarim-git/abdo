@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الأحوال — ثلاثة اتجاهات</title>
+<style>
+@font-face{font-family:"Amiri";src:url(../ahwal/khutut/amiri-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Amiri";src:url(../ahwal/khutut/amiri-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Amiri Quran";src:url(../ahwal/khutut/amiri-quran.woff2) format("woff2")}
+@font-face{font-family:"Kufi";src:url(khutut/kufi-700.woff2) format("woff2");font-weight:700}
+/* القانون §٤: أرضٌ قريبة من البياض، والحمرة للعناوين وحدها، وكل لونٍ يسمّي شيئًا.
+   الأخضر الداكن = ما اختاره القارئ (حال). الخط المتصل = اقترانٌ في النص، والمتقطع = استنباط (§٧). */
+:root{--ard:#FFFDF7;--midad:#1C1A17;--khafi:#5E5A52;--khatt:#DDD8CB;--humra:#9E3A26;--ikhtiyar:#0F2E26;--sath:#F4F1E6}
+*{box-sizing:border-box}body{margin:0;background:#E9E6DC;font:400 18px/1.8 "Amiri",serif;color:var(--midad)}
+.saff{display:flex;gap:36px;padding:36px;justify-content:center;align-items:flex-start}
+.amud>h1{font:700 30px/1.4 "Kufi";text-align:center;margin:0}.amud>p{text-align:center;margin:0 0 12px;font-size:17px;color:var(--khafi)}
+.hatif{width:390px;height:844px;background:var(--ard);overflow:hidden;border:1px solid var(--khatt);padding:28px 22px;position:relative}
+.bism{text-align:center;font-size:17px;color:var(--khafi);margin:0 0 18px}
+h2{font:700 26px/1.6 "Kufi";color:var(--humra);margin:0}
+.aya{font:22px/2.1 "Amiri Quran";text-align:center;margin:0}.mawdi3{text-align:center;font-size:15px;color:var(--khafi);margin:0}
+.su2al{font-size:20px;line-height:1.7;margin:0}
+.zirr{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1.5px solid var(--midad);font:inherit;font-size:17px;background:var(--ard);color:var(--midad);white-space:nowrap}
+.zirr.mukhtar{background:var(--ikhtiyar);border-color:var(--ikhtiyar);color:#fff;font-weight:700}
+.ajwiba{display:flex;gap:8px;margin-top:8px}
+h3{font:700 19px/1.6 "Amiri";color:var(--humra);margin:18px 0 0}
+/* أ */
+.a .band{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--khatt)}
+.a .lawh{margin-top:14px;padding:14px 14px 16px;background:var(--sath);border-inline-start:0;border-top:2px solid var(--midad)}
+/* ب */
+.b{display:flex;flex-direction:column}.b .wasat{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.b .su2al{font-size:28px;line-height:1.6;text-align:center;font-weight:700}
+.b .ajwiba{flex-direction:column;gap:10px}.b .zirr{width:100%;min-height:56px;font-size:20px}
+.b .taqaddum{display:flex;gap:6px;justify-content:center}.b .taqaddum i{width:26px;height:4px;background:var(--khatt)}.b .taqaddum i.tamm{background:var(--ikhtiyar)}
+.b .ra2s{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:var(--khafi)}
+/* ج */
+.c table{width:100%;border-collapse:collapse;margin-top:12px}.c th{font:700 15px/1.6 "Amiri";color:var(--khafi);text-align:start;padding:6px 0;border-bottom:1.5px solid var(--midad)}
+.c td{padding:10px 0;border-bottom:1px solid var(--khatt);vertical-align:top}.c td.hal{font-weight:700;font-size:18px;width:38%;padding-inline-end:10px}
+.c td.ay{font:17px/2 "Amiri Quran"}.c tr.mukhtar td{background:var(--sath)}.c tr.ist td{border-bottom-style:dashed}
+.c .mift{display:flex;gap:16px;font-size:14px;color:var(--khafi);margin-top:10px}.c .mift i{display:inline-block;width:26px;border-top:1.5px solid var(--midad);vertical-align:middle;margin-inline-end:6px}.c .mift i.d{border-top-style:dashed}
+</style></head><body><div class="saff" id="saff"></div>
+<script src="../ahwal/bayanat.js"></script>
+<script>
+const B=window.AHWAL,bab=B.abwab.find(b=>b.id==='da2i3'),W=id=>B.wujuh.find(w=>w.id===id);
+const wj=B.wujuh.filter(w=>Object.keys(w.shurut).every(q=>bab.as2ila.includes(q)));
+const f=W('fitya');const aya=x=>`<p class="aya">${x.n}</p><p class="mawdi3">${x.u}</p>`;
+const mujarrad=t=>t.replace(/[\u064b-\u0652]/g,'');const ra2s=`<p class="bism">بسم الله الرحمن الرحيم</p>`;
+const A=`<div class="hatif a">${ra2s}<h2>${mujarrad(bab.ism)}</h2>
+ <div class="band"><p class="su2al">${B.as2ila.tariq}</p><div class="ajwiba"><span class="zirr mukhtar">نعم</span><span class="zirr">لا</span><span class="zirr">لا أدري</span></div>
+ <div class="lawh"><h3 style="margin-top:0">${f.ism}</h3>${aya(f.tasmiya[0])}<h3>المفزع</h3>${aya(f.mafza3[0])}</div></div>
+ <div class="band"><p class="su2al">${B.as2ila.du3a}</p><div class="ajwiba"><span class="zirr">نعم</span><span class="zirr">لا</span><span class="zirr">لا أدري</span></div></div>
+ <div class="band"><p class="su2al">${B.as2ila.farigh}</p><div class="ajwiba"><span class="zirr">نعم</span><span class="zirr">لا</span><span class="zirr">لا أدري</span></div></div></div>`;
+const Bq=`<div class="hatif b"><div class="ra2s"><span>${bab.ism}</span><span>٢ من ${String(bab.as2ila.length).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}</span></div>
+ <div class="taqaddum" style="margin-top:10px">${bab.as2ila.map((q,i)=>`<i class="${i<1?'tamm':''}"></i>`).join('')}</div>
+ <div class="wasat"><p class="su2al">${B.as2ila.du3a}</p><div class="ajwiba"><span class="zirr">نعم</span><span class="zirr">لا</span><span class="zirr">لا أدري</span></div></div></div>`;
+const C=`<div class="hatif c">${ra2s}<h2>${mujarrad(bab.ism)}</h2><table><tr><th>الحال</th><th>في القرآن</th></tr>
+ ${wj.slice(0,5).map((w,i)=>`<tr class="${i===0?'mukhtar':''} ${w.sanad==='istinbat'?'ist':''}"><td class="hal">${w.ism.replace(/[«»]/g,'')}</td><td class="ay">${w.tasmiya[0].n}</td></tr>`).join('')}</table>
+ <div class="mift"><span><i></i>اقترانٌ في النص</span><span><i class="d"></i>استنباط</span></div></div>`;
+document.getElementById('saff').innerHTML=[['أ','ورقةٌ واحدة: الأسئلة كلها، وما ظهر تحت سؤاله',A],['ب','سؤالٌ بعد سؤال: شاشةٌ لكل سؤال',Bq],['ج','جدول الأحوال: يتعرّف القارئ حاله بلا استجواب',C]].map(([h,p,x])=>`<div class="amud"><h1>${h}</h1><p>${p}</p>${x}</div>`).join('');
+</script></body></html>
