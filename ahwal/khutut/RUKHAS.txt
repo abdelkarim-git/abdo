@@ -1,0 +1,8 @@
+amiri-400.woff2, amiri-700.woff2, amiri-quran.woff2
+
+Amiri and Amiri Quran, by the Amiri Project authors (Khaled Hosny and contributors).
+Licensed under the SIL Open Font License, Version 1.1.
+
+The files were taken from the «الديوان — نظام الهيئة» design system
+(Amiri-Regular.ttf, Amiri-Bold.ttf, AmiriQuran-Regular.ttf) and re-packed
+as WOFF2. No glyph, table or name was changed.
