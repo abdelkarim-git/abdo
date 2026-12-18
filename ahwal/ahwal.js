@@ -249,5 +249,13 @@
   window.addEventListener('hashchange', () => { irsim(); window.scrollTo(0, 0); });
   // إلى أن تُوصل المواقيت: نهارٌ وليلٌ يختار القارئ بينهما، والبدء بما عليه جهازه
   waqt(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'layl' : 'nahar');
-  irsim();
+
+  // إذا أُعيد نشر الصفحة وهي مفتوحة عادت الأجوبة إلى مكانها؛ ولا يبقى شيءٌ بعد إغلاقها
+  const hot = window.claude && window.claude.hot;
+  function ibda2(d) {
+    for (const k of ['ajwiba', 'ta2kid', 'maftuh']) if (d && d[k] && typeof d[k] === 'object') hal[k] = d[k];
+    irsim();
+  }
+  if (hot && hot.snapshot) hot.snapshot(() => ({ ajwiba: hal.ajwiba, ta2kid: hal.ta2kid, maftuh: hal.maftuh }));
+  if (hot && hot.ready) hot.ready(ibda2); else ibda2((hot && hot.data) || {});
 })();
