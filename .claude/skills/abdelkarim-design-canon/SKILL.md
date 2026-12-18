@@ -35,6 +35,7 @@ In his words: «أنت كمان مطلوب منك إنك تراجع نفسك all
 - **Offer choices for taste decisions.** Show labelled options (أ / ب / ج) side by side and let him pick. Don't silently choose a logo, a colour or a layout for him.
 - **When he is frustrated, step back.** Say in a sentence or two what you think he is trying to say, ask, and only then go on.
 - **Don't add navigation, tabs or features he didn't approve.**
+- **For Qur'anic work, linguistics leads.** Roots, lemmas and grammar find and order the material; a hand-picked list never stands between the reader and the text. «the most accurate way… to maneuver our way through this beauty that is the Quran is through linguistics» (2026-12-18).
 - **Never invent a correspondence, label or symbol to make something look good.** For a traditional subject, every shape, number and colour comes from a text, or is marked "display arrangement, no source".
 
 ## 2. The bar
@@ -70,7 +71,7 @@ In his words: «أنت كمان مطلوب منك إنك تراجع نفسك all
 - **Every colour means something.** Each colour names a state, a category or a correspondence. For traditional subjects, it names its textual basis, or says «لا مستند». No colour for decoration.
 - **Not monochrome.** An all-ink, borderless interface "isn't good UI". Use colour wherever it carries meaning, so that structure and state can be seen.
 - **Keep everything visible.** No washed-out, white-on-white or faded controls, and no text under 4.5:1 contrast. Floating buttons must stand out from what is under them.
-- **No beige paper and no background photos behind content.** The light grounds are near-white and slightly warm (for example `#FBF8EE`, `#FFFDF7`), not cream.
+- **No beige paper and no background photos behind content.** The ground is a light neutral grey (for example `#E3E3E0`), not cream and not bright white. «اجعل الخلفية رمادية ليست بهذا البياض الساطع» (2026-12-18); this replaced the near-white grounds (`#FBF8EE`, `#FFFDF7`).
 - **Keep the background the same across pages.** Going from one page to the next must not change the background.
 - **Look mature.** Use few hues, shades of the same hue, and no gradients, glows or glassmorphism.
 - **Red is for headings only, like a manuscript's rubrics.** Use it for headings only, never for decoration or warnings. Say urgency in words. His own «no red at all» (2026-12-09) came before this.
@@ -146,7 +147,7 @@ Everything above applies. In addition:
 - **Visual first.** A real screenshot, diagram, table or figure carries each slide. Text is a few short lines, never paragraphs. Notes or an appendix hold the detail.
 - **Evidence-based and annotated.** When proposing designs, show real product screenshots marked adopt / adapt / reject, as in his reference-led (EEBLA) method. Put substance before page count.
 - **Same canon for the look:**
-  - near-white ground;
+  - light grey ground;
   - colour only where it means something;
   - few fonts;
   - no stock gradients or template clip-art;

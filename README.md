@@ -6,7 +6,11 @@ A person says what is going on in plain words, answers questions about facts the
 
 ## Open it
 
-Open `ahwal/index.html` in a browser. No build, no server, no network. Answers are never stored; they vanish when the page closes or is sealed with «ختم». The only thing kept on the device is the date of the day's first opening, so the basmala is not skippable once a day.
+Open `ahwal/index.html` in a browser. No build, no server, no network, nothing stored.
+
+The reader picks a word from the Qur'an's own words, listed by root: all 1,651 roots, 50,268 words. Each root opens on its occurrences ordered by grammatical relation: what is forbidden (لا الناهية), what is negated, what is commanded, what sits in a condition, and plain statement. Nothing in this view is the editor's selection: roots and lemmas come from the Quranic Arabic Corpus morphology, the classes from its particle and verb tags, the text from Tanzil. The classes are found by adjacency (a prohibition or negation particle within a few words before the word), not by full parsing, so each row is to be read on its āyah.
+
+`adawat/alfaz.py` builds this index into `ahwal/alfaz.js`. The earlier questionnaire is parked at `ahwal/as2ila.html`; its curated situations are in `asl/ahwal.json` and are not yet linked from the root pages.
 
 ## What is here
 

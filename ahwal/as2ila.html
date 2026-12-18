@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأحوال</title>
+<meta name="claude:search" content="الأحوال: بابٌ قرآني يسأل القارئ عن وقائع يعرفها بنعم أو لا أو لا أدري، ثم يعرض الآية التي تسمّي حاله وما يُفزع إليه وما يعقبها، ويترك الحكم له. صفحة عربية من اليمين إلى اليسار، بمدادٍ على قرطاس وخط المصحف للآيات، تُفتح بكتابة البسملة. A Qur'anic self-reflection guide: pick a door, answer fact questions, read the matching verses in context.">
+<meta name="description" content="بابٌ يسألك عن وقائع تعرفها، ويعرض عليك ما في القرآن من حالك وما يُفزع إليه وما يعقبه. والحكم لك.">
+<meta property="og:title" content="الأحوال">
+<meta property="og:description" content="بابٌ يسألك عن وقائع تعرفها، ويعرض عليك ما في القرآن من حالك وما يُفزع إليه وما يعقبه. والحكم لك.">
+<meta property="og:image" content="sura.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F3EDE1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F3EDE1'/%3E%3Cpath d='M4 13h24v3H4z M16 19l4 4-4 4-4-4z' fill='%231C1A17'/%3E%3C/svg%3E">
+<style>
+/* الهيئة من «الديوان — نظام الهيئة» والمواصفة البصرية. أصل كل قرارٍ هنا في README (أصول هذا الباب).
+   اللون: قرطاسٌ ومداد وحدهما؛ الأحمر للنحو والأصفر للوقت والأخضر للنماء، وليس في الباب واحدٌ منها.
+   الرسم: النقطة (معيَّن) والخط المبسوط (الباء) وحدهما؛ لا زاوية مستديرة ولا أيقونة. */
+@font-face{font-family:"Amiri";src:url(khutut/amiri-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Amiri";src:url(khutut/amiri-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Amiri Quran";src:url(khutut/amiri-quran.woff2) format("woff2");font-display:swap}
+:root{
+  --qirtas:#F3EDE1; --midad:#1C1A17; --midad-khafi:#1C1A179E; --khatt:#1C1A172E;
+  --sath2:color-mix(in srgb,var(--qirtas) 92%,var(--midad));
+  --fasila-1:4px; --fasila-2:10px; --fasila-3:16px; --fasila-4:22px; --fasila-5:36px;
+  --safha:640px; --lams:44px;
+  --u:2px;                 /* النقطة: سُبع ألف Amiri عند ٢٠ بكسل (١٣٫٩٢ ÷ ٧ = ١٫٩٩). بها يُقاس كل شيء */
+  --nuqta:calc(4 * var(--u)); /* النقطة المرسومة: أربع نقاط، لتُرى؛ استثناءٌ مقصود */
+  --tartil:1100ms;         /* وتيرة الكتابة */
+  --naskh:"Amiri","Traditional Arabic","Sakkal Majalla",serif;
+  --mushaf:"Amiri Quran","Amiri",serif;
+}
+:root[data-waqt="layl"]{ --qirtas:#1C1A17; --midad:#EDE5D4; --midad-khafi:#EDE5D49E; --khatt:#EDE5D42E; }
+*{box-sizing:border-box}
+html{background:var(--qirtas);color-scheme:light}
+:root[data-waqt="layl"]{color-scheme:dark}
+body{margin:0;background:var(--qirtas);color:var(--midad);font:400 20px/38px var(--naskh);caret-color:var(--midad)}
+::selection{background:var(--midad);color:var(--qirtas)}
+.safha{max-width:var(--safha);margin:0 auto;padding:var(--fasila-5) var(--fasila-4) var(--fasila-5)}
+p,h1,h2,h3,h4{margin:0}
+[hidden]{display:none !important}
+.makhfi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* الفاتحة والخاتمة: لا شيء فوق الكتابة */
+.khatt{position:fixed;inset:0;z-index:50;background:var(--qirtas);color:var(--midad);display:flex;align-items:center;justify-content:center;padding:0 8vw;min-height:100svh}
+.khatt svg{width:100%;max-width:560px;height:auto;display:block}
+.fatiha,.khatima{text-align:center;font-size:22px;line-height:36px}
+.khatima{margin-top:var(--fasila-5)}
+
+/* النقطة والباء */
+.nuqta{display:block;width:var(--nuqta);height:var(--nuqta);fill:currentColor;flex:none}
+.ba2{margin:var(--fasila-3) 0 0}
+.ba2 i{display:block;height:var(--u);background:var(--midad)}
+.ba2 .nuqta{margin:var(--fasila-2) auto 0}
+
+/* الأفعال: كلمةٌ بالمداد وخطٌّ تحتها */
+button{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0;cursor:pointer;text-align:start}
+:focus-visible{outline:2px solid var(--midad);outline-offset:var(--fasila-1)}
+h1:focus{outline:none}
+.fi3l{min-height:var(--lams);text-decoration:underline;text-decoration-color:var(--khatt);text-underline-offset:var(--fasila-2);text-decoration-thickness:1px}
+.fi3l:hover{text-decoration-color:var(--midad)}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--khatt);text-underline-offset:var(--fasila-1)}
+a:hover{text-decoration-color:var(--midad)}
+.saghir{font-size:16px;line-height:26px}
+.khafi{color:var(--midad-khafi)}
+
+/* الرأس */
+.unwan{font-size:32px;line-height:48px;font-weight:700;text-align:center;margin-top:var(--fasila-5)}
+.wasf{text-align:center}
+.ra2s{display:flex;justify-content:flex-start;margin-top:var(--fasila-4)}
+.ra2s+.unwan{margin-top:var(--fasila-2)}
+.sadr{margin-top:var(--fasila-5);text-align:center}
+
+/* نص القرآن: بخط المصحف وحده، ومعه موضعه */
+.aya{font-family:var(--mushaf);font-size:22px;line-height:48px;text-align:center}
+.mawdi3{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 var(--fasila-2);font-size:16px;line-height:26px;color:var(--midad-khafi)}
+.mawdi3 .fi3l{color:var(--midad)}
+.siyaq{margin:var(--fasila-3) 0 var(--fasila-4);padding:var(--fasila-3) 0;border-top:1px solid var(--khatt);border-bottom:1px solid var(--khatt)}
+.siyaq .aya.mukhtar{background:var(--sath2)}
+.siyaq .unwanSiyaq{text-align:center}
+
+/* الأبواب: كل بابٍ سطرٌ على خطّه */
+.su2alKabir{margin-top:var(--fasila-5);font-size:22px;line-height:36px;font-weight:700}
+.abwab{margin-top:var(--fasila-3)}
+.bab{display:block;width:100%;padding:var(--fasila-3) 0;border-bottom:1px solid var(--khatt)}
+.bab:first-child{border-top:1px solid var(--khatt)}
+.bab b{display:block;font-size:22px;line-height:36px;font-weight:700}
+.bab span{display:block;font-size:16px;line-height:26px;color:var(--midad-khafi)}
+.bab:hover b{text-decoration:underline;text-underline-offset:var(--fasila-2);text-decoration-thickness:1px}
+.bayan{margin-top:var(--fasila-4)}
+
+/* الأسئلة: بياضٌ يفصل بينها. الجواب بجوار سؤاله، ونقطةُ مدادٍ في الهامش لكل جواب، وما ظهر به تحته */
+.as2ila{margin-top:var(--fasila-4)}
+.su2al{position:relative;padding:var(--fasila-4) 0}
+.su2al>.nuqta{position:absolute;inset-inline-start:calc(-1 * (var(--nuqta) + var(--fasila-1)));top:calc(var(--fasila-4) + 14px)}
+.su2al>h2{font-size:20px;line-height:38px;font-weight:400}
+.ajwiba{display:flex;flex-wrap:wrap;gap:0 var(--fasila-4)}
+.jawab{min-height:var(--lams);min-width:var(--lams);color:var(--midad-khafi);border-bottom:2px solid transparent;white-space:nowrap}
+.jawab:hover{color:var(--midad)}
+.jawab[aria-pressed="true"]{color:var(--midad);font-weight:700;border-bottom-color:var(--midad)}
+.asl .fi3l{color:var(--midad-khafi);min-height:var(--lams)}
+.aslNass{margin-bottom:var(--fasila-3)}
+.tanbih{font-size:16px;line-height:26px;color:var(--midad-khafi);margin-top:var(--fasila-1)}
+
+/* الوجه: يبدأ بنقطةٍ يمتدّ منها خطّ، ثم يُكتب ما تحته */
+.wajh{margin:var(--fasila-4) 0 var(--fasila-2);padding-bottom:var(--fasila-4);border-bottom:1px solid var(--khatt)}
+.wajh .ba2{margin:0 0 var(--fasila-4)}
+.wajh>h3{font-size:22px;line-height:36px;font-weight:700;text-align:center}
+.wajh .lima{text-align:center}
+.qism{margin-top:var(--fasila-5)}
+.qism>h4{font-size:19px;line-height:30px;font-weight:700}
+.qism>h4 small{font-size:16px;font-weight:400;color:var(--midad-khafi)}
+.ta2kid{margin-top:var(--fasila-5)}
+.ta2kid>h4{font-size:19px;line-height:30px;font-weight:700}
+.nazair{display:flex;flex-wrap:wrap;gap:0 var(--fasila-4)}
+.sanad{margin-top:var(--fasila-5)}
+.amalAwwal{font-weight:700}
+
+/* الحركة: كتابةٌ وحدها. النقطة أولًا، ثم يمتدّ الخط منها، ثم يُكتب النص من يمينه. مرةً واحدة. */
+@media (prefers-reduced-motion:no-preference){
+  .wajh.jadid .ba2 .nuqta{animation:nuqta 500ms ease-out both}
+  .wajh.jadid .ba2 i{animation:madd var(--tartil) ease-in-out 400ms both}
+  .wajh.jadid>:not(.ba2){animation:kitaba var(--tartil) ease-in-out 1300ms both}
+  .su2al>.nuqta.jadid{animation:nuqta 500ms ease-out both}
+}
+@keyframes nuqta{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes madd{from{transform:scaleX(0)}to{transform:none}}
+@keyframes kitaba{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+
+/* الذيل */
+.dhayl{margin-top:var(--fasila-5);padding-top:var(--fasila-3);border-top:1px solid var(--khatt);text-align:center}
+.dhayl .fi3l{margin-top:var(--fasila-2)}
+</style>
+</head>
+<body>
+<div class="safha">
+  <p class="fatiha">بسم الله الرحمن الرحيم</p>
+  <main id="matn"></main>
+  <p id="i3lan" class="makhfi" aria-live="polite"></p>
+  <footer class="dhayl saghir">
+    <p id="nassMasdar" class="khafi"></p>
+    <p id="waqtBayan" class="khafi"></p>
+    <p class="khafi">لا تُحفظ أجوبتك: تزول بإغلاق الصفحة أو بختمها.</p>
+    <button class="fi3l" id="khatmZirr">ختم</button>
+  </footer>
+  <p class="khatima">الحمد لله رب العالمين</p>
+</div>
+<script src="khatt.js"></script>
+<script src="mawaqit.js"></script>
+<script src="bayanat.js"></script>
+<script src="ahwal.js"></script>
+</body>
+</html>
