@@ -1,0 +1,142 @@
+/* الديوان — لسان يوسف. كل قيمة من «الديوان — نظام الهيئة» (tokens.json). */
+@font-face { font-family: "Amiri"; src: url("../fonts/Amiri-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Amiri"; src: url("../fonts/Amiri-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Amiri Quran"; src: url("../fonts/AmiriQuran-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  --qirtas: #F3EDE1; --midad: #1C1A17; --midad-khafi: #1C1A179E; --khatt: #1C1A172E;
+  --nahw: #9E3A26; --waqt: #C8962E; --waqt-text: #86641F; --namaa: #4E6B3A;
+  --naskh: "Amiri", "Traditional Arabic", "Sakkal Majalla", serif;
+  --mushaf: "Amiri Quran", "Amiri", serif;
+  --f1: 4px; --f2: 10px; --f3: 16px; --f4: 22px; --f5: 36px; --safha: 640px; --r1: 4px;
+}
+[data-lawh="layl"] {
+  --qirtas: #1C1A17; --midad: #EDE5D4; --midad-khafi: #EDE5D49E; --khatt: #EDE5D42E;
+  --nahw: #D0705A; --waqt: #D9AE55; --waqt-text: #D9AE55; --namaa: #8FAE78;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--qirtas); color: var(--midad); scrollbar-color: var(--midad-khafi) var(--qirtas); }
+body { margin: 0; font: 400 20px/38px var(--naskh); font-variant-numeric: tabular-nums; min-height: 100svh; display: flex; flex-direction: column; }
+::selection { background: var(--midad); color: var(--qirtas); }
+:focus-visible { outline: 2px solid var(--midad); outline-offset: 2px; border-radius: var(--r1); }
+a { color: inherit; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.ras, main, .khatima { width: 100%; max-width: calc(var(--safha) + 2 * var(--f3)); margin-inline: auto; padding-inline: var(--f3); }
+.ras { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--f2) var(--f4); padding-block: var(--f4) var(--f2); border-bottom: 1px solid var(--khatt); }
+.ras h1 { font: 700 32px/48px var(--naskh); }
+.ras .far3 { font-weight: 400; font-size: 20px; color: var(--midad-khafi); margin-inline-start: var(--f2); }
+.wujuh { display: flex; gap: var(--f4); flex: 1; }
+.wujuh a { text-decoration: none; padding-block: var(--f1); border-bottom: 2px solid transparent; }
+.wujuh a[aria-current="page"] { font-weight: 700; border-bottom-color: var(--midad); }
+main { flex: 1; padding-block: var(--f4) var(--f5); }
+.intizar, .khafi { color: var(--midad-khafi); }
+.saghir { font-size: 16px; line-height: 26px; }
+
+h2 { font: 700 22px/36px var(--naskh); margin-block: var(--f5) var(--f2); }
+h2:first-child { margin-block-start: 0; }
+h3 { font: 700 19px/30px var(--naskh); margin-block: var(--f4) var(--f1); }
+.bab-ras { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--f2) var(--f4); margin-block: var(--f5) var(--f2); }
+.bab-ras h2 { margin: 0; }
+
+/* الأزرار: الأصل خطٌّ تحتها؛ والاختيار في المركِّب له إطار لأنه لفظٌ يُلتقط */
+.zirr, .zirr-khafi, .khiyar { background: none; border: 0; border-radius: 0; cursor: pointer; white-space: nowrap; }
+.zirr { border-bottom: 1px solid var(--midad); padding: 0 var(--f1); }
+.zirr-khafi { border-bottom: 1px solid var(--midad-khafi); padding: 0 var(--f1); font-size: 16px; line-height: 26px; color: var(--midad-khafi); }
+.zirr-khafi:hover, .zirr:hover { color: var(--midad); border-bottom-width: 2px; }
+.zirr-awwal { background: var(--midad); color: var(--qirtas); border: 0; border-radius: var(--r1); padding: 0 var(--f3); cursor: pointer; white-space: nowrap; }
+.zirr-awwal:hover { opacity: .86; }
+.khiyar { border: 1px solid var(--midad-khafi); border-radius: var(--r1); padding: 0 var(--f2); line-height: 36px; }
+.khiyar:hover { border-color: var(--midad); background: var(--khatt); }
+.khiyar.harf { color: var(--nahw); border-color: var(--nahw); }
+.khiyar:active, .zirr-awwal:active { transform: translateY(1px); }
+
+/* القول: الحرف أحمر لأنه نحو؛ والعين والفعل مداد */
+.kalima { white-space: nowrap; }
+.juz { cursor: pointer; }
+.juz.harf { color: var(--nahw); }
+.juz.fi3l { font-weight: 700; }
+.juz:hover { text-decoration: underline; text-underline-offset: 8px; }
+
+.murakkib { border-block: 1px solid var(--khatt); padding-block: var(--f3); }
+.musawwada { font-size: 24px; line-height: 50px; min-height: 50px; }
+.musawwada .baqi { color: var(--midad-khafi); }
+.talab { font-size: 16px; line-height: 26px; color: var(--midad-khafi); margin-block: var(--f2) var(--f1); }
+.khiyarat { display: flex; flex-wrap: wrap; gap: var(--f2); }
+.jadid { display: flex; flex-wrap: wrap; gap: var(--f2) var(--f3); align-items: end; margin-block-start: var(--f3); }
+.jadid label { display: flex; flex-direction: column; font-size: 16px; line-height: 26px; color: var(--midad-khafi); flex: 1 1 140px; min-width: 0; }
+.jadid input, .jadid select, .istirja3 textarea { background: none; border: 0; border-bottom: 1px solid var(--midad-khafi); border-radius: 0; font-size: 20px; line-height: 36px; color: var(--midad); min-width: 0; width: 100%; padding: 0; caret-color: var(--nahw); }
+.jadid select option { background: var(--qirtas); color: var(--midad); }
+.murakkib-af3al { display: flex; flex-wrap: wrap; gap: var(--f2) var(--f4); align-items: baseline; margin-block-start: var(--f3); }
+.mamsus { margin-block-start: var(--f2); }
+.mamsus label { display: flex; gap: var(--f2); align-items: baseline; }
+.mamsus input { accent-color: var(--midad); width: 18px; height: 18px; flex: none; }
+
+.sahifa > li { padding-block: var(--f3); border-bottom: 1px solid var(--khatt); }
+.qawl-ras { display: flex; flex-wrap: wrap; gap: var(--f1) var(--f3); font-size: 16px; line-height: 26px; color: var(--midad-khafi); }
+.qawl-ras .raqm { color: var(--midad); font-weight: 700; }
+.waqt { color: var(--waqt-text); }
+.qawl-matn { font-size: 24px; line-height: 50px; }
+.marju3 .qawl-matn, .marju3 .qawl-matn .juz { color: var(--midad-khafi); font-weight: 400; }
+.hal { font-size: 18px; line-height: 32px; }
+.hal b { font-weight: 700; }
+.hal.muntazar { color: var(--midad-khafi); }
+.hal.muntazar b { color: var(--midad); }
+.qawl-dhayl { display: flex; flex-wrap: wrap; gap: var(--f1) var(--f4); align-items: baseline; font-size: 16px; line-height: 26px; color: var(--midad-khafi); margin-block-start: var(--f1); }
+.tafsil { margin-block-start: var(--f2); font-size: 16px; line-height: 26px; border-inline-start: 1px solid var(--khatt); padding-inline-start: var(--f3); }
+.tafsil dt { color: var(--midad-khafi); margin-block-start: var(--f1); }
+.tasfiya { display: flex; flex-wrap: wrap; gap: var(--f1) var(--f4); align-items: baseline; padding-block: var(--f2); }
+.a3yan { display: flex; flex-wrap: wrap; gap: var(--f2); }
+.farigh { color: var(--midad-khafi); padding-block: var(--f3); }
+.farigh .mithal { color: var(--midad); }
+
+/* المصحف: خطّه له وحده */
+.ayah-nass, .basmala, .kq { font-family: var(--mushaf); }
+.basmala { font-size: 26px; line-height: 60px; text-align: center; margin-block-end: var(--f2); }
+.sura-ism { text-align: center; font: 700 22px/36px var(--naskh); }
+.ayat { font-family: var(--mushaf); font-size: 26px; line-height: 60px; text-align: justify; }
+.ayah-muqtabas { font-family: var(--mushaf); font-size: 22px; line-height: 48px; }
+.kq { cursor: pointer; scroll-margin-block: 120px; }
+.kq:hover { background: var(--khatt); }
+.kq.fi-shahid { text-decoration: underline dotted var(--nahw); text-decoration-thickness: 2px; text-underline-offset: 14px; }
+.kq.harf-shahid { color: var(--nahw); }
+.kq.nazir { text-decoration: underline solid var(--midad); text-decoration-thickness: 3px; text-underline-offset: 14px; }
+.kq.mukhtar { background: var(--midad); color: var(--qirtas); }
+.raqm-ayah { font-family: var(--mushaf); color: var(--midad-khafi); scroll-margin-block: 120px; }
+.masdar { font-size: 16px; line-height: 26px; color: var(--midad-khafi); margin-block-start: var(--f4); }
+.mushaf-safha { padding-block-end: 46svh; }
+
+.hashiya { position: fixed; inset-inline: 0; bottom: 0; max-height: 44svh; overflow: auto; background: var(--qirtas); border-top: 2px solid var(--midad); padding: var(--f2) var(--f3) var(--f3); font-size: 16px; line-height: 26px; overscroll-behavior: contain; }
+.hashiya .hashiya-kalima { font-family: var(--mushaf); font-size: 26px; line-height: 60px; }
+.hashiya h3 { margin-block: var(--f2) 0; font-size: 16px; line-height: 26px; color: var(--midad-khafi); font-weight: 400; }
+.hashiya-ras { display: flex; justify-content: space-between; align-items: baseline; gap: var(--f3); }
+.mawadi3 { display: flex; flex-wrap: wrap; gap: var(--f1) var(--f3); }
+.hashiya .qawl-mukhtasar { font-size: 20px; line-height: 38px; }
+
+.tarkib { padding-block: var(--f3) var(--f4); border-bottom: 1px solid var(--khatt); }
+.rasm { font-size: 24px; line-height: 50px; }
+.rasm .harf { color: var(--nahw); }
+.rasm .mawdi3 { color: var(--midad-khafi); }
+.hukm { margin-block: var(--f1); }
+.wasm { font-size: 16px; color: var(--midad-khafi); }
+.af3al-jadwal > li { padding-block: var(--f2); border-bottom: 1px solid var(--khatt); }
+.af3al-jadwal .lafz { font-weight: 700; font-size: 24px; }
+.af3al-jadwal .bayan { font-size: 16px; line-height: 26px; color: var(--midad-khafi); display: flex; flex-wrap: wrap; gap: 0 var(--f3); }
+
+.khatima { border-top: 1px solid var(--khatt); padding-block: var(--f4) var(--f5); font-size: 16px; line-height: 26px; color: var(--midad-khafi); }
+.khatima .hamd { font-family: var(--mushaf); font-size: 22px; line-height: 48px; color: var(--midad); text-align: center; margin-block-end: var(--f2); }
+.khatima p + p { margin-block-start: var(--f1); }
+.istirja3 { margin-block-start: var(--f2); }
+.istirja3 summary { cursor: pointer; width: fit-content; }
+.istirja3 textarea { font-size: 16px; line-height: 26px; display: block; margin-block: var(--f2); }
+
+@media (min-width: 1040px) {
+  body.wajh-quran main { max-width: calc(var(--safha) + 360px + 2 * var(--f3) + var(--f5)); display: grid; grid-template-columns: minmax(0, var(--safha)) 360px; gap: var(--f5); align-items: start; }
+  body.wajh-quran .ras, body.wajh-quran .khatima { max-width: calc(var(--safha) + 360px + 2 * var(--f3) + var(--f5)); }
+  .mushaf-safha { padding-block-end: 0; }
+  .hashiya { position: sticky; top: var(--f3); bottom: auto; inset-inline: auto; max-height: calc(100svh - 2 * var(--f3)); border-top: 0; border-inline-start: 1px solid var(--khatt); padding: 0 var(--f4) 0 0; padding-inline: var(--f4) 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .khiyar, .zirr-awwal { transition: background-color 150ms, opacity 150ms; } }
