@@ -14,6 +14,7 @@ Open `ahwal/index.html` in a browser. No build, no server, no network. Nothing i
 |---|---|
 | `asl/ahwal.json` | The curated source: 7 doors, 36 fact questions, 35 situations (وجوه). References only, no Qur'an text. **Edit this.** |
 | `adawat/bina2.py` | Build: resolves every reference against the corpus and stops if a cited wording is not in the cited āyah. |
+| `adawat/tanzil/` | The Qur'an text, verbatim from Tanzil. |
 | `ahwal/` | The page (`index.html`, `ahwal.js`), generated data (`bayanat.js`), fonts. |
 | `jard/مراجعة الوجوه.md` | Review sheet: every situation with its resolved āyāt, conditions, source kind and root counts. **Review this.** |
 | `jard/القلب والفؤاد.md`, `الصدر.md`, `النفس.md` | Exhaustive inventory of every heart, chest and soul word in the Qur'an with the state roots near it. |
@@ -55,7 +56,9 @@ An empty slot is shown as empty («لم يُقيَّد بعد»), never filled t
 
 ## Qur'an text
 
-Uthmani script, Ḥafṣ ʿan ʿĀṣim, without pause marks. It is the corpus text, which matched the Tanzil Uthmani text on all 6,236 āyāt when compared (via the `quran` npm package, itself a copy of Tanzil). When this moves into the Dīwān, the text should come from the Dīwān's own bundled Tanzil file by reference; the data stores sūrah:āyah, so nothing else changes.
+Tanzil Quran Text (Uthmani, version 1.1), Ḥafṣ ʿan ʿĀṣim, with pause marks, from [tanzil.net](https://tanzil.net) (Tanzil Project, CC BY 3.0). The verbatim file with its copyright block is at `adawat/tanzil/quran-uthmani.txt`; the page credits and links Tanzil wherever the text appears.
+
+The build aligns Tanzil's words with the corpus's words so that an excerpt can be cut at a word boundary without retyping anything. 6,230 of 6,236 āyāt align word for word. The other six divide a word differently in the two sources (e.g. «بعد ما» / «بعدما» in البقرة ١٨١) and fall back to the corpus's wording in the inventories; none of them is cited by a situation.
 
 ## Design
 

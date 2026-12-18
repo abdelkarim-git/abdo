@@ -240,7 +240,13 @@
     theme.setAttribute('content', getComputedStyle(jidhr).getPropertyValue('--qirtas').trim());
   }
 
-  document.getElementById('nassMasdar').textContent = 'نص القرآن: ' + B.nass;
+  // رخصة «تنزيل» توجب ذكر المصدر ووصلةً إليه حيث يظهر النص
+  const masdar = document.getElementById('nassMasdar');
+  if (B.tanzil) {
+    const [qabl, ba3d] = B.nass.split('تنزيل');
+    masdar.append('نص القرآن: ' + qabl,
+      el('a', { href: 'https://tanzil.net', rel: 'noopener' }, 'تنزيل'), ba3d);
+  } else masdar.textContent = 'نص القرآن: ' + B.nass;
   document.getElementById('zirrNahar').addEventListener('click', () => waqt('nahar'));
   document.getElementById('zirrLayl').addEventListener('click', () => waqt('layl'));
   document.getElementById('zirrMahw').addEventListener('click', () => {

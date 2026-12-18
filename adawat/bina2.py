@@ -97,13 +97,63 @@ def iqra_mudawwana(path):
     return ayat
 
 
+WAQF = re.compile('^[\u06d6-\u06dc\u06de\u06e9]+$')   # علامات الوقف والسجدة والحزب حين تنفرد
+
+
+def iqra_tanzil(path, ayat):
+    """يقرأ نص Tanzil ويُنزله على كلمات المدونة: لكل كلمةٍ لفظها كما في Tanzil وما يتبعها من علامة.
+
+    يعيد {(س،آ): [(لفظ، علامة)]} لما طابق كلمةً كلمة، وقائمة ما لم يطابق (يبقى على نص المدونة).
+    """
+    ard, shadhdh = {}, []
+    for line in open(path, encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#'):
+            continue
+        s, a, nass = line.split('|', 2)
+        s, a = int(s), int(a)
+        alfaz = nass.split(' ')
+        if a == 1 and s not in (1, 9):
+            alfaz = alfaz[4:]          # البسملة في رأس السورة ليست من الآية الأولى إلا في الفاتحة
+        kalimat, sabiq = [], ''
+        for x in alfaz:
+            if WAQF.match(x):
+                if kalimat:
+                    kalimat[-1][1] += x
+                else:
+                    sabiq += x         # علامة الحزب في رأس الآية
+            else:
+                kalimat.append([x, '', sabiq])
+                sabiq = ''
+        ws = ayat.get((s, a))
+        if ws and len(ws) == len(kalimat) and all(
+                mujarrad(w['form']) == mujarrad(k[0]) for w, k in zip(ws, kalimat)):
+            ard[(s, a)] = [tuple(k) for k in kalimat]
+        else:
+            shadhdh.append((s, a))
+    return ard, shadhdh
+
+
 class Mushaf:
-    def __init__(self, ayat, suwar):
+    def __init__(self, ayat, suwar, ard=None):
         self.ayat = ayat
         self.suwar = {x['r']: x for x in suwar}
+        self.ard = ard or {}
 
-    def nass(self, s, a):
-        return ' '.join(w['form'] for w in self.ayat[(s, a)])
+    def nass(self, s, a, i=0, j=None):
+        """نص الآية أو قطعةٍ منها. علامة الوقف بعد آخر لفظةٍ في القطعة تُترك إلا في آخر الآية."""
+        ws = self.ayat[(s, a)]
+        j = len(ws) - 1 if j is None else j
+        ard = self.ard.get((s, a))
+        if not ard:
+            return ' '.join(w['form'] for w in ws[i:j + 1])
+        out = []
+        for k in range(i, j + 1):
+            lafz, alama, _hizb = ard[k]   # علامة الحزب تقسيمٌ للمصحف لا من لفظ الآية، فلا تُعرض
+            out.append(lafz)
+            if alama and (k < j or j == len(ws) - 1):
+                out.append(alama)
+        return ' '.join(out)
 
     def ism(self, s):
         return self.suwar[s]['ism']
@@ -156,10 +206,16 @@ class Mushaf:
             'm': f'{s}:{a}',
             'u': self.unwan(s, a),
             'r': hindi(a),
-            'n': ' '.join(w['form'] for w in ws[i:j + 1]),
+            'n': self.nass(s, a, i, j),
             'juz2': i > 0 or j < len(ws) - 1,
             'akhir': j == len(ws) - 1,
         }
+
+
+NASS_TANZIL = 'نص «تنزيل»، بالرسم العثماني، برواية حفص عن عاصم.'
+NASS_MUDAWWANA = 'رسم عثماني، برواية حفص عن عاصم، بلا علامات وقف، كما في مدونة الصرف القرآنية.'
+HAQQ_TANZIL = ('Tanzil Quran Text (Uthmani, Version 1.1). Copyright (C) 2007-2026 Tanzil Project. '
+               'License: Creative Commons Attribution 3.0. https://tanzil.net')
 
 
 # ── الوجوه ───────────────────────────────────────────────────────────────
@@ -233,8 +289,8 @@ def ibni_ahwal(asl, mushaf):
         'ihalat': asl['ihalat'],
         'asanid': asl['asanid'],
         'ayat': ayat,
-        'nass': 'رسم عثماني، برواية حفص عن عاصم، بلا علامات وقف. '
-                'وهو نص «تنزيل» كما في مدونة الصرف القرآنية.',
+        'nass': NASS_TANZIL if mushaf.ard else NASS_MUDAWWANA,
+        'tanzil': bool(mushaf.ard),
     }
 
 
@@ -366,30 +422,38 @@ def jard_insan(mushaf):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--mudawwana', default=os.environ.get('MUDAWWANA', MUDAWWANA_ASLIYYA))
+    ap.add_argument('--tanzil', default=os.path.join(HUNA, 'tanzil', 'quran-uthmani.txt'))
     args = ap.parse_args()
     if not os.path.exists(args.mudawwana):
         khata2(f'ملف المدونة غير موجود: {args.mudawwana}')
     suwar = json.load(open(os.path.join(HUNA, 'suwar.json'), encoding='utf-8'))
-    mushaf = Mushaf(iqra_mudawwana(args.mudawwana), suwar)
-    if len(mushaf.ayat) != 6236:
-        khata2(f'عدد آيات المدونة {len(mushaf.ayat)} لا ٦٢٣٦')
+    ayat = iqra_mudawwana(args.mudawwana)
+    if len(ayat) != 6236:
+        khata2(f'عدد آيات المدونة {len(ayat)} لا ٦٢٣٦')
+    ard, shadhdh = iqra_tanzil(args.tanzil, ayat) if os.path.exists(args.tanzil) else ({}, [])
+    mushaf = Mushaf(ayat, suwar, ard)
+    if ard:
+        print(f'نص Tanzil: طابق كلمات المدونة في {len(ard)} آية، وخالفها في {len(shadhdh)}: {shadhdh[:12]}')
     asl = json.load(open(os.path.join(ASL, 'asl', 'ahwal.json'), encoding='utf-8'))
 
     b = ibni_ahwal(asl, mushaf)
     jard = os.path.join(ASL, 'jard')
     os.makedirs(jard, exist_ok=True)
-    open(os.path.join(jard, 'مراجعة الوجوه.md'), 'w', encoding='utf-8').write(waraqat_muraja3a(b))
+    dhayl = f'\n---\n\n{HAQQ_TANZIL}\n' if mushaf.ard else ''
+    open(os.path.join(jard, 'مراجعة الوجوه.md'), 'w', encoding='utf-8').write(waraqat_muraja3a(b) + dhayl)
     with open(os.path.join(ASL, 'ahwal', 'bayanat.js'), 'w', encoding='utf-8') as f:
         f.write('/* مولَّد بـ adawat/bina2.py من asl/ahwal.json. لا يُعدَّل باليد. */\n')
+        if mushaf.ard:
+            f.write(f'/* {HAQQ_TANZIL} */\n')
         f.write('window.AHWAL=' + json.dumps(b, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print(f"الوجوه: {len(b['wujuh'])} · الأسئلة: {len(b['as2ila'])} · الأبواب: {len(b['abwab'])} "
           f"· آيات السياق: {len(b['ayat'])}")
     for ism, wasf in MAWADI3.items():
         md, kull, bila = jard_mawdi3(mushaf, ism, wasf)
-        open(os.path.join(jard, f'{ism}.md'), 'w', encoding='utf-8').write(md)
+        open(os.path.join(jard, f'{ism}.md'), 'w', encoding='utf-8').write(md + dhayl)
         print(f'جرد {ism}: {kull} كلمة، منها {bila} بلا مقترن')
     md, k, a = jard_insan(mushaf)
-    open(os.path.join(jard, 'الإنسان.md'), 'w', encoding='utf-8').write(md)
+    open(os.path.join(jard, 'الإنسان.md'), 'w', encoding='utf-8').write(md + dhayl)
     print(f'جرد الإنسان: {k} كلمة في {a} آية')
 
 
