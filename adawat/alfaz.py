@@ -34,6 +34,8 @@ def main():
         d = ws[w - 1]
         d['form'] += form
         d['tags'].update(x for x in t if x in ('PRO', 'NEG', 'COND', 'IMPV', 'EXP', 'RES', 'RSLT', 'CAUS', 'PRP'))
+        if pos == 'V' and any(x in ('2MS', '2FS', '2D', '2MP', '2FP') for x in t):
+            d['tags'].add('MUKHATAB')
         if 'PREF' in t or 'SUFF' in t:
             continue
         for x in t:
@@ -69,6 +71,8 @@ def main():
         for k in range(i + 1, min(len(ws), i + 9)):
             if ws[k]['tags'] & {'CAUS', 'PRP'}:
                 out['s'] = k; break
+        if 'MUKHATAB' in ws[i]['tags']:
+            out['k'] = i          # الفعل مسندٌ إلى مخاطَب
         return out
 
     # بيانات الديوان: judhur-quran.js (الجذر: ألفاظه، عدده، أصل معناه) و tarakib-quran.js (التراكيب)
@@ -98,6 +102,28 @@ def main():
             j['m'].append([s, a, i, sinf(ws, i)] + ([sl] if sl else []))
             if any(0 < abs(i - k) <= 3 for k in mw):
                 jiwar[r] += 1
+    # الاقتران: جذورٌ تشارك هذا الجذر آياته. الترتيب بنسبة المشترك إلى الجذر الهندسي لعدد آيات الجذرين.
+    ay_j = collections.defaultdict(set)
+    for r, v in J.items():
+        for m in v['m']:
+            ay_j[(m[0], m[1])].add(r)
+    na = {r: len({(m[0], m[1]) for m in v['m']}) for r, v in J.items()}
+    mushtarak = collections.defaultdict(collections.Counter)
+    for rs in ay_j.values():
+        for x in rs:
+            for y in rs:
+                if x != y:
+                    mushtarak[x][y] += 1
+    idx = {r: i for i, r in enumerate(J)}
+    def aqran(r):
+        c = [(n / (na[r] * na[o]) ** .5, o) for o, n in mushtarak[r].items() if n >= 3]
+        return [idx[o] for _, o in sorted(c, reverse=True)[:6]]
+
+    def bahth(r, v):
+        d = jq.get(muwahhad(r))
+        alfaz = set(v['lem']) | set(d[1]['a'] if d else [])
+        return ' '.join(sorted({bina2.HARAKAT.sub('', x).replace('ٱ', 'ا') for x in alfaz}))
+
     def diwan(r):
         d = jq.get(muwahhad(r))
         t = tj.get(muwahhad(r), [])
@@ -107,13 +133,19 @@ def main():
     out = {
         'judhur': [dict({'j': r, 'n': len(v['m']), 'a': len({(m[0], m[1]) for m in v['m']}),
                          'lem': v['lem'].most_common(4), 'nahy': sum(1 for m in v['m'] if m[3] == 'nahy'),
-                         'q': jiwar[r], 'm': v['m']}, **diwan(r)) for r, v in J.items()],
+                         'q': jiwar[r], 'm': v['m'], 'aqran': aqran(r), 'b': bahth(r, v)}, **diwan(r))
+                   for r, v in J.items()],
         'suwar': [x['ism'] for x in suwar],
         'ayat': {},
+        'waqf': {},      # مواضع الوقف في الآية: فهرس آخر كلمةٍ قبل كل علامة (صلى، قلى، ج، م)
     }
+    WAQF = set('\u06d6\u06d7\u06d8\u06da')
     for (s, a), ws in words.items():
         if (s, a) in ard:
             out['ayat'][f'{s}:{a}'] = [l + (' ' + al if al else '') for l, al, _ in ard[(s, a)]]
+            q = [i for i, (l, al, _) in enumerate(ard[(s, a)]) if set(al) & WAQF and i < len(ws) - 1]
+            if q:
+                out['waqf'][f'{s}:{a}'] = q
         else:
             out['ayat'][f'{s}:{a}'] = [d['form'] for d in ws]
     with open(os.path.join(HUNA, '..', 'ahwal', 'alfaz.js'), 'w', encoding='utf-8') as f:
@@ -126,7 +158,7 @@ def main():
     khilaf = [(x['j'], x['n'], x['dn']) for x in out['judhur'] if x['dn'] is not None and x['dn'] != x['n']]
     print(f"بيانات الديوان: {sum(1 for x in out['judhur'] if x['ma3na'])} جذرًا لها أصل معنى · بلا مقابل في الديوان: {len(bila)} {bila} · اختلف العدد في {len(khilaf)}")
     sil = collections.Counter(k for x in out['judhur'] for m in x['m'] if len(m) > 4 for k in m[4])
-    print('الصلات:', dict(sil))
+    print('الصلات:', dict(sil), '· آيات فيها وقف:', len(out['waqf']))
     for r in ('حزن', 'خوف', 'يأس'):
         x = next(y for y in out['judhur'] if y['j'] == r)
         print(r, x['n'], collections.Counter(m[3] for m in x['m']))

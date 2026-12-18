@@ -14,6 +14,8 @@ A second filter narrows a class by what attaches to the word: «إلّا» (exce
 
 The Dīwān's own root data is wired in from `adawat/diwan/` (`judhur-quran.js`, `tarakib-quran.js`, copied unchanged from Drive): each root page shows its أصل المعنى (1,522 roots have one) and its constructions. Roots are matched by spelling with hamza seats unified. Thirteen corpus roots have no counterpart there (أدم، أون، مرو، ندي، رمض، طمأن، هلم، برزخ، سبأ، هاء، نمرق، زرب، قرش), and eighteen roots have different counts in the two sources (e.g. أنس 338 here, 97 in the Dīwān); the page shows the corpus count.
 
+Each verse is shown as the clause that holds the word, then the clause after it, cut at the muṣḥaf's own pause marks (صلى، قلى، ج، م; 2,600 āyāt have at least one). Tapping it opens the whole āyah with its neighbours. «خوطب به» filters to verbs addressed to "you" (4,593 words). Each word page lists up to six words that share its āyāt most closely («يقترن به», at least three shared āyāt). The list leads with the commonest word of each root, and the search field finds any Qur'anic form of it, using the forms in the Dīwān's `judhur-quran.js`. The page reopens on the last word and tab.
+
 `adawat/alfaz.py` builds this index into `ahwal/alfaz.js`. The earlier questionnaire is parked at `ahwal/as2ila.html`; its curated situations are in `asl/ahwal.json` and are not yet linked from the root pages.
 
 ## What is here
