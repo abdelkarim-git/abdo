@@ -11,7 +11,7 @@
   const SILAT = [['', 'الكل'], ['k', 'خوطب به'], ['x', 'إلّا'], ['j', 'جواب شرط'], ['s', 'تعليل']];
   const QADR = 40;
   const hal = { manzar: 'qalb', bahth: '', sinf: null, sila: '', adad: QADR, maftuh: null };
-  J.forEach((x, i) => { x.i = i; x.bb = ' ' + mujarrad(x.j + ' ' + x.b) + ' '; x.lafz = x.lem[0][0]; });
+  J.forEach((x, i) => { x.i = i; x.bb = ' ' + mujarrad(x.j + ' ' + x.b) + ' '; x.lafz = x.ism || x.lem[0][0]; });
   const tartib = J.slice().sort((a, b) => b.n - a.n);
   const ihfaz = () => { try { localStorage.setItem('ahwal:makan', JSON.stringify({ h: location.hash, s: hal.sinf, l: hal.sila, m: hal.manzar })); } catch (e) { /* لا خزانة */ } };
 
@@ -24,6 +24,8 @@
     for (const w of awlad.flat(Infinity)) if (w != null && w !== false) e.append(w.nodeType ? w : document.createTextNode(w));
     return e;
   }
+  // replaceChildren يكتب «null» نصًّا إن أُعطي فارغًا؛ فيُنقّى ما يوضع
+  const da3 = (ab, ...awlad) => ab.replaceChildren(...awlad.flat(Infinity).filter((w) => w != null && w !== false));
   const mukhtar = () => { const m = /^#j-(\d+)$/.exec(location.hash); return m ? J[+m[1]] : null; };
   const alsina = (ism, khiyarat, hali, ikhtar) => el('div', { class: 'alsina', role: 'group', 'aria-label': ism }, khiyarat.map(([id, lafz, adad]) =>
     el('button', { 'aria-pressed': String(hali === id), onclick: () => ikhtar(id) }, lafz, adad != null ? el('small', {}, hindi(adad)) : null)));
@@ -44,11 +46,11 @@
   }
   function irsimFihris(jadwalFaqat) {
     if (jadwalFaqat) { fihris.lastElementChild.replaceWith(jadwalJudhur()); return; }
-    fihris.replaceChildren(
+    da3(fihris,
       el('h1', {}, 'الأحوال'),
       el('input', { class: 'bahth', type: 'search', 'aria-label': 'ابحث في ألفاظ القرآن', placeholder: 'الحزن، الخوف، الصبر', value: hal.bahth,
         oninput: (e) => { hal.bahth = e.target.value; irsimFihris(true); } }),
-      alsina('ما يُعرض من الألفاظ', MANAZIR, hal.manzar, (id) => { hal.manzar = id; hal.bahth = ''; ihfaz(); irsimFihris(); }),
+      alsina('ما يُعرض من الألفاظ', MANAZIR.map(([id, ism]) => [id, ism]), hal.manzar, (id) => { hal.manzar = id; hal.bahth = ''; ihfaz(); irsimFihris(); }),
       jadwalJudhur());
   }
 
@@ -91,7 +93,7 @@
     const mawadi3 = hal.sila ? fiSinf.filter((m) => m[4] && hal.sila in m[4]) : fiSinf;
     const silat = SILAT.filter(([k]) => !k || adadSila(k));
     ihfaz();
-    lafz.replaceChildren(
+    da3(lafz,
       el('button', { class: 'ruju3', onclick: () => { location.hash = ''; } }, 'الألفاظ'),
       el('h1', { class: 'lafzKabir', tabindex: '-1' }, x.lafz),
       el('p', { class: 'jidhr' }, x.j.split('').join(' ')),

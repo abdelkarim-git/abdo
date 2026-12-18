@@ -96,8 +96,10 @@ def main():
             r = d['root']
             if not r:
                 continue
-            j = J.setdefault(r, {'lem': collections.Counter(), 'm': []})
+            j = J.setdefault(r, {'lem': collections.Counter(), 'asma2': collections.Counter(), 'm': []})
             j['lem'][d['lem']] += 1
+            if d['pos'] == 'N':
+                j['asma2'][d['lem']] += 1
             sl = silat(ws, i)
             j['m'].append([s, a, i, sinf(ws, i)] + ([sl] if sl else []))
             if any(0 < abs(i - k) <= 3 for k in mw):
@@ -116,7 +118,8 @@ def main():
                     mushtarak[x][y] += 1
     idx = {r: i for i, r in enumerate(J)}
     def aqran(r):
-        c = [(n / (na[r] * na[o]) ** .5, o) for o, n in mushtarak[r].items() if n >= 3]
+        # ما عمّ القرآن (أكثر من ٣٠٠ آية) يقترن بكل شيء، فلا يُعدّ قرينًا
+        c = [(n / (na[r] * na[o]) ** .5, o) for o, n in mushtarak[r].items() if n >= 3 and na[o] <= 300]
         return [idx[o] for _, o in sorted(c, reverse=True)[:6]]
 
     def bahth(r, v):
@@ -124,16 +127,35 @@ def main():
         alfaz = set(v['lem']) | set(d[1]['a'] if d else [])
         return ' '.join(sorted({bina2.HARAKAT.sub('', x).replace('ٱ', 'ا') for x in alfaz}))
 
+    def naqqi(m):
+        """ينظّف أصل المعنى للعرض: يزيل بقايا الوسوم، والمعقوفات (ويُبقي ما فيها)، ويجعل الآية بين ﴿ ﴾، والأرقام هندية."""
+        m = re.sub(r'<[^>]*>', '', m)
+        m = re.sub(r'\{([^}]*)\}', r'﴿\1﴾', m)
+        m = m.replace('[', '').replace(']', '')
+        m = m.translate(bina2.HINDI)
+        return re.sub(r'\s+', ' ', m).strip()
+
+    def unwan(r, v):
+        """عنوان اللفظ: أكثر أسمائه ورودًا؛ وإلا فأكثر أفعاله؛ فإن جاء الفعل في المدونة مبتورًا فالجذر نفسه."""
+        if v['asma2']:
+            return v['asma2'].most_common(1)[0][0]
+        l = v['lem'].most_common(1)[0][0]
+        if l[-1] in 'ُْ' and l[0] not in 'يتنأ':
+            return ' '.join(r)
+        return l
+
     def diwan(r):
         d = jq.get(muwahhad(r))
         t = tj.get(muwahhad(r), [])
-        return {'ma3na': d[1]['m'] if d else '', 'dn': d[1]['n'] if d else None,
+        return {'ma3na': naqqi(d[1]['m']) if d else '', 'dn': d[1]['n'] if d else None,
                 'tarakib': [' + '.join(TQ[i]['m']) for i in t[:8]], 'tn': len(t)}
 
     out = {
         'judhur': [dict({'j': r, 'n': len(v['m']), 'a': len({(m[0], m[1]) for m in v['m']}),
                          'lem': v['lem'].most_common(4), 'nahy': sum(1 for m in v['m'] if m[3] == 'nahy'),
-                         'q': jiwar[r], 'm': v['m'], 'aqran': aqran(r), 'b': bahth(r, v)}, **diwan(r))
+                         'q': jiwar[r], 'm': v['m'], 'aqran': aqran(r), 'b': bahth(r, v),
+                         # عنوان اللفظ: أكثر أسمائه ورودًا إن كان له اسم، وإلا فأكثر ألفاظه
+                         'ism': unwan(r, v)}, **diwan(r))
                    for r, v in J.items()],
         'suwar': [x['ism'] for x in suwar],
         'ayat': {},
