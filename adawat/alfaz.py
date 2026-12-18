@@ -33,7 +33,7 @@ def main():
             ws.append({'form': '', 'root': None, 'lem': None, 'pos': None, 'tags': set()})
         d = ws[w - 1]
         d['form'] += form
-        d['tags'].update(x for x in t if x in ('PRO', 'NEG', 'COND', 'IMPV', 'EXP'))
+        d['tags'].update(x for x in t if x in ('PRO', 'NEG', 'COND', 'IMPV', 'EXP', 'RES', 'RSLT', 'CAUS', 'PRP'))
         if 'PREF' in t or 'SUFF' in t:
             continue
         for x in t:
@@ -57,6 +57,33 @@ def main():
             return 'shart'
         return 'khabar'
 
+    def silat(ws, i):
+        """ما يتصل بالموضع: «إلا» استثناءً أو حصرًا (EXP و RES)، جواب شرط (RSLT)، تعليل (CAUS أو لام التعليل PRP). ومعه موضع الأداة."""
+        out = {}
+        for k in range(max(0, i - 3), min(len(ws), i + 7)):
+            if k != i and ws[k]['tags'] & {'EXP', 'RES'}:
+                out['x'] = k; break
+        for k in range(i + 1, min(len(ws), i + 11)):
+            if 'RSLT' in ws[k]['tags']:
+                out['j'] = k; break
+        for k in range(i + 1, min(len(ws), i + 9)):
+            if ws[k]['tags'] & {'CAUS', 'PRP'}:
+                out['s'] = k; break
+        return out
+
+    # بيانات الديوان: judhur-quran.js (الجذر: ألفاظه، عدده، أصل معناه) و tarakib-quran.js (التراكيب)
+    import re
+    def iqra_js(ism, mutaghayyir):
+        t = open(os.path.join(HUNA, 'diwan', ism), encoding='utf-8').read()
+        i = t.index('const ' + mutaghayyir + '=') + len('const ' + mutaghayyir + '=')
+        return json.JSONDecoder().raw_decode(t, i)[0]
+    JQ = iqra_js('judhur-quran.js', 'JQ')
+    TQ = iqra_js('tarakib-quran.js', 'TQ')
+    TJ = iqra_js('tarakib-quran.js', 'TJ')
+    muwahhad = lambda r: re.sub('[أإآؤئء]', 'ا', r)
+    jq = {muwahhad(r): (r, v) for r, v in JQ.items()}
+    tj = {muwahhad(r): v for r, v in TJ.items()}
+
     J = collections.OrderedDict()
     jiwar = collections.Counter()
     for (s, a), ws in words.items():
@@ -67,13 +94,20 @@ def main():
                 continue
             j = J.setdefault(r, {'lem': collections.Counter(), 'm': []})
             j['lem'][d['lem']] += 1
-            j['m'].append([s, a, i, sinf(ws, i)])
+            sl = silat(ws, i)
+            j['m'].append([s, a, i, sinf(ws, i)] + ([sl] if sl else []))
             if any(0 < abs(i - k) <= 3 for k in mw):
                 jiwar[r] += 1
+    def diwan(r):
+        d = jq.get(muwahhad(r))
+        t = tj.get(muwahhad(r), [])
+        return {'ma3na': d[1]['m'] if d else '', 'dn': d[1]['n'] if d else None,
+                'tarakib': [' + '.join(TQ[i]['m']) for i in t[:8]], 'tn': len(t)}
+
     out = {
-        'judhur': [{'j': r, 'n': len(v['m']), 'a': len({(m[0], m[1]) for m in v['m']}),
-                    'lem': v['lem'].most_common(4), 'nahy': sum(1 for m in v['m'] if m[3] == 'nahy'),
-                    'q': jiwar[r], 'm': v['m']} for r, v in J.items()],
+        'judhur': [dict({'j': r, 'n': len(v['m']), 'a': len({(m[0], m[1]) for m in v['m']}),
+                         'lem': v['lem'].most_common(4), 'nahy': sum(1 for m in v['m'] if m[3] == 'nahy'),
+                         'q': jiwar[r], 'm': v['m']}, **diwan(r)) for r, v in J.items()],
         'suwar': [x['ism'] for x in suwar],
         'ayat': {},
     }
@@ -88,6 +122,11 @@ def main():
         f.write('window.ALFAZ=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
     n = sum(x['n'] for x in out['judhur'])
     print(f"الجذور: {len(out['judhur'])} · الكلمات ذات الجذر: {n} · ما جاور القلب والصدر والنفس والفؤاد: {sum(1 for x in out['judhur'] if x['q'] >= 2)} جذرًا · ما نُهي عنه: {sum(1 for x in out['judhur'] if x['nahy'])} جذرًا")
+    bila = [x['j'] for x in out['judhur'] if x['dn'] is None]
+    khilaf = [(x['j'], x['n'], x['dn']) for x in out['judhur'] if x['dn'] is not None and x['dn'] != x['n']]
+    print(f"بيانات الديوان: {sum(1 for x in out['judhur'] if x['ma3na'])} جذرًا لها أصل معنى · بلا مقابل في الديوان: {len(bila)} {bila} · اختلف العدد في {len(khilaf)}")
+    sil = collections.Counter(k for x in out['judhur'] for m in x['m'] if len(m) > 4 for k in m[4])
+    print('الصلات:', dict(sil))
     for r in ('حزن', 'خوف', 'يأس'):
         x = next(y for y in out['judhur'] if y['j'] == r)
         print(r, x['n'], collections.Counter(m[3] for m in x['m']))

@@ -10,6 +10,10 @@ Open `ahwal/index.html` in a browser. No build, no server, no network, nothing s
 
 The reader picks a word from the Qur'an's own words, listed by root: all 1,651 roots, 50,268 words. Each root opens on its occurrences ordered by grammatical relation: what is forbidden (لا الناهية), what is negated, what is commanded, what sits in a condition, and plain statement. Nothing in this view is the editor's selection: roots and lemmas come from the Quranic Arabic Corpus morphology, the classes from its particle and verb tags, the text from Tanzil. The classes are found by adjacency (a prohibition or negation particle within a few words before the word), not by full parsing, so each row is to be read on its āyah.
 
+A second filter narrows a class by what attaches to the word: «إلّا» (exception or restriction, 2,949 occurrences), the فاء of a conditional's answer (1,627), and a causal particle or لام التعليل (1,405). The particle is underlined in the āyah.
+
+The Dīwān's own root data is wired in from `adawat/diwan/` (`judhur-quran.js`, `tarakib-quran.js`, copied unchanged from Drive): each root page shows its أصل المعنى (1,522 roots have one) and its constructions. Roots are matched by spelling with hamza seats unified. Thirteen corpus roots have no counterpart there (أدم، أون، مرو، ندي، رمض، طمأن، هلم، برزخ، سبأ، هاء، نمرق، زرب، قرش), and eighteen roots have different counts in the two sources (e.g. أنس 338 here, 97 in the Dīwān); the page shows the corpus count.
+
 `adawat/alfaz.py` builds this index into `ahwal/alfaz.js`. The earlier questionnaire is parked at `ahwal/as2ila.html`; its curated situations are in `asl/ahwal.json` and are not yet linked from the root pages.
 
 ## What is here
