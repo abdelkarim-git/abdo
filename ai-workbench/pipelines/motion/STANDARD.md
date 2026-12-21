@@ -21,10 +21,12 @@ Command: `wb motion COMP OUT --validate` (narration only, no music, no full rend
 | | Exit criteria |
 |---|---|
 | **Specific** | Voice sample for every scene; stills at 25%, 60% and 92% of every scene; automatic layout scan. |
-| **Measurable** | Word error rate ≤ 8% per scene (speech recognition hears the script as written). 0 JS errors. 0 layout issues (text off-screen or clipped), except deliberate entrances. Every contact-sheet still looked at, with each fault listed and fixed. |
+| **Measurable** | Word error rate ≤ 8% per scene (speech recognition hears the script as written). 0 JS errors. 0 layout issues (text off-screen or clipped), except deliberate entrances. 0 empty frames 0.4 s into any scene. Every contact-sheet still looked at, with each fault listed and fixed. |
 | **Achievable** | Costs ≤ 5% of the full render (about 1 minute for a 60 s video). |
 | **Relevant** | Checks what viewers notice first: legible text, nothing overlapping, motion landing on the spoken word, captions matching the script. |
 | **Time-bound** | ≤ 3 validate rounds. Still failing after 3 means the plan is wrong: go back to Stage 1. |
+
+Lessons from the reference run: give composition classes their own names (a chart `.bar` inherited the window title-bar style and rendered as empty boxes); in every still, check that each chart, counter and list shows real values, not placeholders.
 
 Music: generate a 10 s sample of the brief first when the style is new; listen-check the waveform is not clipped or silent.
 
@@ -37,7 +39,7 @@ Command: `wb motion COMP OUT` (frames, music, sound design, mix, master, QA repo
 | **Specific** | 1920×1080, 30 fps H.264 + AAC 256k, poster frame, contact sheet, `qa.json`. |
 | **Measurable** | Integrated loudness −14 ± 1 LUFS, true peak ≤ −1 dBFS, max scene WER ≤ 8%, duration within ±10% of the plan, all QA checks true. |
 | **Achievable** | Runs in the background with a timeout of at least 2× the estimate; stages are cached so a fix re-runs only what changed (`--only audio`, `--skip-music`). |
-| **Relevant** | Final contact sheet looked at once more before delivery. |
+| **Relevant** | Final contact sheet, plus a still every 2 s around scene changes, looked at once more before delivery. |
 | **Time-bound** | Delivered by the time stated in the plan, or a one-line note on what slipped. |
 
 ## Rubric (minimum bar)

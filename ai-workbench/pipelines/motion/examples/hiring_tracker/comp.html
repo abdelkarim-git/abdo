@@ -53,10 +53,10 @@
   .chart { position: absolute; left: 40px; right: 40px; top: 360px; bottom: 40px; padding: 30px 40px; }
   .chart h5 { font-size: 22px; font-weight: 650; margin-bottom: 18px; }
   .bars { position: absolute; left: 40px; right: 40px; bottom: 70px; top: 90px; display: flex; align-items: flex-end; gap: 40px; }
-  .bar { flex: 1; border-radius: 12px 12px 4px 4px; background: #A9B8FF; transform-origin: bottom; position: relative;
+  .colbar { flex: 1; border-radius: 12px 12px 4px 4px; background: #A9B8FF; transform-origin: bottom; position: relative;
     animation: grow 1s var(--ease) calc((var(--s) + var(--o)) * 1s) both; }
-  .bar.hot { background: var(--accent); }
-  .bar span { position: absolute; bottom: -42px; left: 0; right: 0; text-align: center; font-size: 19px; color: var(--muted); font-weight: 600; }
+  .colbar.hot { background: var(--accent); }
+  .colbar span { position: absolute; bottom: -42px; left: 0; right: 0; text-align: center; font-size: 19px; color: var(--muted); font-weight: 600; }
   @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
 
   /* result */
@@ -114,9 +114,9 @@
       <div class="board" data-board="base"></div>
     </div>
     <div class="center" data-track='[{"at":0,"y":0,"o":1,"s":1},{"at":"w:every","y":0,"o":1,"s":1},{"at":2.3,"y":-160,"s":0.9,"o":0,"dur":0.8}]'>
-      <div class="in scale" style="--o:.3; display:flex; gap:22px; align-items:center"><div class="logo" style="width:84px;height:84px;border-radius:24px"></div>
+      <div class="in scale" style="--o:.05; display:flex; gap:22px; align-items:center"><div class="logo" style="width:84px;height:84px;border-radius:24px"></div>
         <div class="h-l">Northwind Tracker</div></div>
-      <div class="lead in up" style="--o:.8">One live pipeline for every role and every candidate.</div>
+      <div class="lead in up" style="--o:.45">One live pipeline for every role and every candidate.</div>
     </div>
   </section>
 
@@ -163,11 +163,11 @@
         <div class="card chart in up" data-o="0.85">
           <h5>Hires by source, this quarter</h5>
           <div class="bars">
-            <div class="bar hot" style="height:92%" data-o="1.20"><span>Referrals</span></div>
-            <div class="bar" style="height:58%" data-o="1.32"><span>LinkedIn</span></div>
-            <div class="bar" style="height:40%" data-o="1.44"><span>Job boards</span></div>
-            <div class="bar" style="height:26%" data-o="1.56"><span>Agencies</span></div>
-            <div class="bar" style="height:14%" data-o="1.68"><span>Careers page</span></div>
+            <div class="colbar hot" style="height:92%" data-o="1.20"><span>Referrals</span></div>
+            <div class="colbar" style="height:58%" data-o="1.32"><span>LinkedIn</span></div>
+            <div class="colbar" style="height:40%" data-o="1.44"><span>Job boards</span></div>
+            <div class="colbar" style="height:26%" data-o="1.56"><span>Agencies</span></div>
+            <div class="colbar" style="height:14%" data-o="1.68"><span>Careers page</span></div>
           </div>
         </div>
       </div>

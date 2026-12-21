@@ -165,6 +165,16 @@ LAYOUT_CHECK = """() => { const bad = [];
   }); return [...new Set(bad)].slice(0, 20); }"""
 
 
+def is_blank(jpeg_bytes):
+    """True when a frame is almost uniform (only background gradient visible)."""
+    import io
+    from PIL import Image, ImageFilter
+    im = Image.open(io.BytesIO(jpeg_bytes)).convert("L").resize((320, 180))
+    # middle band only: the logo strip at the top and captions at the bottom don't count as content
+    edges = im.filter(ImageFilter.FIND_EDGES).crop((4, 27, 316, 140))
+    return sum(1 for v in edges.getdata() if v > 40) < 60
+
+
 def validate_stage(comp, out, tl, total, spec, report):
     from playwright.sync_api import sync_playwright
     vd = out / "validate"; vd.mkdir(exist_ok=True)
@@ -180,6 +190,9 @@ def validate_stage(comp, out, tl, total, spec, report):
         pg.evaluate(f"M.init({json.dumps(timeline, ensure_ascii=False)})")
         shots = []
         for s in tl:
+            # a still 0.4 s after the scene starts catches empty gaps between scenes
+            edge = pg.evaluate(f"M.seek({s['start'] + 0.4})") or pg.screenshot(type="jpeg", quality=60)
+            if is_blank(edge): issues[f"{s['id']}@start+0.4s"] = ["empty frame: nothing on screen between scenes"]
             for frac in (0.25, 0.6, 0.92):
                 t = s["start"] + s["dur"] * frac; pg.evaluate(f"M.seek({t})")
                 f = vd / f"{s['id']}_{int(frac * 100):02d}.jpg"; pg.screenshot(path=str(f), type="jpeg", quality=85); shots.append(f)
