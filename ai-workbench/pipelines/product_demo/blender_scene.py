@@ -8,7 +8,7 @@ from pathlib import Path
 
 import bpy
 
-job = json.loads(Path(sys.argv[-1]).read_text())
+job = json.loads(Path([a for a in sys.argv[1:] if a.endswith(".json")][-1]).read_text())
 spec, TL, FPS = job["spec"], job["timeline"], job["fps"]
 brand = spec.get("brand", {})
 
@@ -80,7 +80,7 @@ for _ in range(40):
     z = o.location.z; ease(o, "location", [(1, z), (S.frame_end, z + random.uniform(0.3, 1.2))], idx=2)
 
 # --- device (floating screen) ---
-bpy.ops.object.empty_add(location=(0.9, 0, 0.35)); dev = bpy.context.object  # rig: all device motion lives here
+bpy.ops.object.empty_add(location=(0.7, 0, 0.35)); dev = bpy.context.object  # rig: all device motion lives here
 bpy.ops.mesh.primitive_cube_add(location=(0, 0, 0)); shell = bpy.context.object
 shell.scale = (1.6, 0.05, 1.0); bpy.ops.object.transform_apply(scale=True)
 bv = shell.modifiers.new("bevel", "BEVEL"); bv.width = 0.04; bv.segments = 4

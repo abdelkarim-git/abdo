@@ -3,6 +3,10 @@ product: AI Workbench
 voice: en-US-AriaNeural
 rate: "+4%"
 lang: en
+width: 960
+height: 540
+samples: 8
+deliver_width: 1280
 brand:
   accent: "#5B8CFF"
   accent2: "#B66BFF"

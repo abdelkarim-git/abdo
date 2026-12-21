@@ -204,6 +204,7 @@ def captions(timeline, out, spec):
         if chunk:
             cues.append((sc["voice_at"] + chunk[0]["t"], sc["voice_at"] + chunk[-1]["t"] + chunk[-1]["d"] + 0.15,
                          " ".join(c["w"] for c in chunk)))
+    cues = [(a, min(b, cues[k + 1][0] - 0.02) if k + 1 < len(cues) else b, txt) for k, (a, b, txt) in enumerate(cues)]
     for k, (a, b, txt) in enumerate(cues, 1):
         srt.append(f"{k}\n{ts(a)} --> {ts(b)}\n{txt}\n")
     p = out / "captions.srt"; p.write_text("\n".join(srt), encoding="utf-8"); return p
@@ -232,6 +233,8 @@ def main():
     font = "Amiri" if spec.get("lang") == "ar" else "Noto Sans"
     style = f"FontName={font},FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=28"
     vf = f"subtitles={srt}:force_style='{style}'" if spec.get("burn_captions", True) else "null"
+    if spec.get("deliver_width") and not a.preview:  # render small, deliver bigger (CPU budget)
+        vf = f"scale={spec['deliver_width']}:-2:flags=lanczos," + vf
     sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", FPS, "-i", fd / "f%05d.png", "-i", mix, "-vf", vf,
         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
         "-shortest", "-movflags", "+faststart", mp4])
