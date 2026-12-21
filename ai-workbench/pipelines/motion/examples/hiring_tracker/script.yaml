@@ -4,6 +4,7 @@
 purpose: internal
 audience: hiring manager who will use the tracker and approve it for live roles
 register: plain operational English, as a colleague explaining a screen
+references: ["Apple Support: How to use Stage Manager on your Mac", "Linear: Project planning and tracking progress in Linear"]
 output_name: recruitment_tracker_walkthrough
 voice: {engine: kokoro, voice: af_heart, speed: 1.0, whisper_lang: en}
 captions: true

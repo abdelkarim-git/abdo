@@ -82,6 +82,19 @@ media:
     tier: always
     test: python -I -c "import moviepy, cv2; from PIL import features; assert features.check('raqm')"
 
+  - id: writing-lint
+    what: Flags AI writing patterns and off-register copy (sales language in internal pieces, staged contrasts, fragments, stock AI words); blocks the motion pipeline on findings
+    how: wb lint-writing FILE --purpose internal|business|marketing|training
+    when: every script, caption, message or document before it ships; rules in standards/WRITING.md
+    deps: [python3]
+    test: wb lint-writing --text "The tracker marks the card after five days." --purpose internal
+  - id: humanizer-skill
+    what: Catalogue of AI writing tells with before/after rewrites (blader/humanizer v5.0.2, MIT, vendored)
+    how: read skills/vendor/humanizer/SKILL.md and apply it in an editing pass
+    when: any English copy, before writing-lint
+    deps: []
+    test: test -f $WB_REPO/skills/vendor/humanizer/SKILL.md
+
 docs_and_design:
   - id: marp
     what: Markdown -> slide decks (PDF/PPTX/HTML)

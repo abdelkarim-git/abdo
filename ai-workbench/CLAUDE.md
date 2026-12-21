@@ -16,6 +16,11 @@ This folder (`ai-workbench/` in the public repo `abdelkarim-git/abdo`) is Abdo's
 - Run Python with `-I` when the working directory contains stray .py files.
 - Network: Hugging Face CDN hosts (`us.aws.cdn.hf.co`, `cas-server.xethub.hf.co`) were allowed in the Default environment on 2026-12-21; Whisper/Piper/fastembed models need them. edge-tts needs the proxy CA appended to certifi (bootstrap does it).
 
+## Quality standards (hard rules from Abdo)
+- `standards/WRITING.md`: no AI writing patterns, ever; set purpose, audience and register first; `wb lint-writing` must pass.
+- `standards/REFERENCES.md`: professional work is the floor. Benchmark every piece against the named references for its purpose.
+- Work method: Plan (and verify the plan) → Validate with samples and screenshots → Execute, each stage with SMART exit criteria (`pipelines/motion/STANDARD.md`).
+
 ## Adding a capability
 1. Add an entry to `registry/capabilities.yaml` with a `test` command.
 2. If it needs installing, add it to `bootstrap.sh` (keep it idempotent).

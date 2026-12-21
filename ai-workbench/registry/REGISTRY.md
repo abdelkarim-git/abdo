@@ -23,6 +23,8 @@ Status: **verified** = smoke test passed today; **FAILED** = see notes; connecto
 | product-demo-pipeline | spec.yaml -> 3D Blender MP4. Visual engine only: its audio (edge-tts + synth score) is below the standard; use the motion pipeline's voice and music | product demos, explainer videos, ads, proof-of-concept walkthroughs `wb demo spec.yaml OUT [--preview]` | always | verified |
 | explainer-pipeline | DRAFT quality only (internal previews): screenshots + cards -> quick 1080p walkthrough. Below the standard for anything Abdo sends | product walkthroughs, proof-of-concept demos for busy stakeholders, pain-point -> solution stories, social ads `wb explain spec.yaml OUT` | always | verified |
 | moviepy-pillow-opencv | 2D compositing, image generation, frame processing, Arabic text shaping (Pillow+raqm) |  | always | verified |
+| writing-lint | Flags AI writing patterns and off-register copy (sales language in internal pieces, staged contrasts, fragments, stock AI words); blocks the motion pipeline on findings | `wb lint-writing FILE --purpose internal|business|marketing|training` |  | verified |
+| humanizer-skill | Catalogue of AI writing tells with before/after rewrites (blader/humanizer v5.0.2, MIT, vendored) | `read skills/vendor/humanizer/SKILL.md and apply it in an editing pass` |  | verified |
 
 ## Docs And Design
 

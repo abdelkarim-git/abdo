@@ -7,9 +7,13 @@ description: Use when Abdo wants a product demo, proof-of-concept walkthrough, e
 
 Produces videos to the standard in `$WB_REPO/pipelines/motion/STANDARD.md` (restore the workbench first with the ai-workbench skill). Abdo judged the first pipeline's output (robotic voice, bullet slides, 1990s whooshes, thin script) as the floor, not the bar. Every video goes through three gated stages with SMART exit criteria. Never start a stage before the previous one passes: cheap checks first, expensive renders last.
 
+Two further hard rules from Abdo (2026-12-21):
+- **Writing:** AI writing patterns are never acceptable. Follow `$WB_REPO/standards/WRITING.md`: set the purpose, audience and register first, write in the domain's own language, run the humanizer pass (`skills/vendor/humanizer`), then `wb lint-writing`. The pipeline refuses to voice or render a script with findings.
+- **References:** professional work is the floor. Pick the reference for the purpose from `$WB_REPO/standards/REFERENCES.md` and benchmark the stills and script against it. An internal tool is presented as an internal tool: plain walkthrough, no pitch, real product footage.
+
 ## 1. Plan, then verify the plan
-- Brief: one audience, the one decision you want from them, at most 3 pains in their words. Ask Abdo only for what's missing (real screenshots or a screen recording, real numbers).
-- Script: hook → stakes → pain → reveal → proofs (show, don't tell) → result → one low-risk ask. Concrete and sensory, never generic ("seamless", "revolutionary"). 2.0-2.5 words/second; 45-75 s for a decision-maker, 15-30 s for an ad.
+- Brief: `purpose` (internal, business, marketing, training), audience, register, references. Ask Abdo only for what's missing (access to the real product, real numbers, his voice).
+- Script structure follows the purpose (see STANDARD.md). Internal: what it is, current process, how it works with one action per sentence, status and limits, what you need from the viewer. 2.2-2.6 words/second, 8-14 words per sentence.
 - Storyboard table: scene, single idea, narration, on-screen action, the spoken word each motion lands on.
 - Budget: frames × 0.12 s + music at ~21× real time. State the delivery time.
 - Verify: adversarial reread or a fresh sub-agent against the rubric in STANDARD.md; revise before building.
@@ -25,8 +29,8 @@ Produces videos to the standard in `$WB_REPO/pipelines/motion/STANDARD.md` (rest
 - Deliver MP4, poster, and a covering message draft for Abdo to send (never send it yourself). Offer a 9:16 cut for social.
 
 ## Rules
-- Voice: Kokoro for English (`af_heart`, `am_michael`, `bf_emma`). Arabic: best proven neural voice; tell Abdo if it falls short. Never synthesize Qur'anic recitation.
-- Sound: MusicGen score ducked under the voice; UI sounds only on real on-screen actions; no decorative whooshes.
-- Visuals: real product UI over bullet slides; large type; one accent colour; motion lands on the spoken word.
+- Voice: anything sent to Celia, a client or the public uses Abdo's recorded voice, a consented clone of it, or a hired voice actor. Kokoro is for drafts and timing only. Never synthesize Qur'anic recitation.
+- Sound: internal and training videos have no music under narration, only a short intro and outro bed. Marketing music fits the brand. UI sounds only on real on-screen actions; no decorative whooshes.
+- Visuals: the real product captured in the browser and driven by a script, never mock-up UI in a final. Type and colour come from the product or brand. Motion lands on the spoken word.
 - Honesty: label sample products and sample data on screen; real client numbers only from Abdo or the source system.
 - The old `wb explain` and `wb demo` audio are below this bar; use them only for internal drafts or (for `wb demo`) the 3D visuals.
