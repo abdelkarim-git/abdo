@@ -62,8 +62,15 @@ def align(wav, lang):
     from faster_whisper import WhisperModel
     if _whisper is None:
         _whisper = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = _whisper.transcribe(str(wav), language=lang, word_timestamps=True, beam_size=5)
-    return [{"t": w.start, "d": w.end - w.start, "w": w.word.strip()} for s in segs for w in s.words]
+    segs, _ = _whisper.transcribe(str(wav), language=lang, word_timestamps=True, beam_size=5,
+                                  condition_on_previous_text=False, vad_filter=True)
+    words, end = [], dur_of(wav) - 0.05
+    for s in segs:
+        for w in s.words:
+            # Whisper sometimes repeats a phrase in a zero-length tail segment at the end of the clip: drop it
+            if words and (w.start < words[-1]["t"] or w.start >= end or (w.end - w.start) < 0.005): continue
+            words.append({"t": w.start, "d": w.end - w.start, "w": w.word.strip()})
+    return words
 
 
 NUM = {str(i): w for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
@@ -212,7 +219,17 @@ def validate_stage(comp, out, tl, total, spec, report):
     return {"duration_s": round(total, 1), "words": sum(len(s["words"]) for s in tl),
             "wps": round(sum(len(s["words"]) for s in tl) / total, 2), "max_wer": max([r["wer"] for r in report] or [0]),
             "wer_by_scene": {r["scene"]: r["wer"] for r in report}, "js_errors": errors, "layout_issues": issues,
-            "contact_sheets": sheets, "estimated_render_min": round(est / 60, 1)}
+            "contact_sheets": sheets, "estimated_render_min": round(est / 60, 1),
+            "writing_findings": writing_check(comp, spec)}
+
+
+def writing_check(comp, spec):
+    """Hard gate from standards/WRITING.md: no AI writing patterns in narration or on-screen text."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bin"))
+    import writing_lint
+    items = [(f"narration:{s['id']}", s["narration"]) for s in spec["scenes"]]
+    items += writing_lint.extract(comp / "comp.html")
+    return writing_lint.lint(items, spec.get("purpose", "business"))
 
 
 # ---------------- 4. music ----------------
@@ -345,6 +362,11 @@ def main():
     a = ap.parse_args()
     comp, out = Path(a.comp).resolve(), Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     spec = yaml.safe_load((comp / "script.yaml").read_text(encoding="utf-8"))
+    # writing gate first: it costs nothing and a script that fails it must not be voiced or rendered
+    findings = writing_check(comp, spec)
+    if findings:
+        for f in findings: print(f"writing: {f['where']}: [{f['rule']}] \"{f['match']}\": {f['why']}")
+        sys.exit(f"writing gate failed: {len(findings)} finding(s). Rewrite per standards/WRITING.md, then re-run.")
     tl, total, report = voice_stage(spec, out, a.force)
     (out / "timeline.json").write_text(json.dumps({"total": total, "scenes": tl}, ensure_ascii=False, indent=1))
     print(json.dumps({"total": round(total, 1), "wer": report}, ensure_ascii=False)[:600])

@@ -11,8 +11,6 @@
 
   /* hook */
   .hook-line { font-size: 112px; font-weight: 700; letter-spacing: -.045em; line-height: 1.02; max-width: 1500px; }
-  .silence { font-size: 150px; font-weight: 750; letter-spacing: -.05em; }
-  .silence .quiet { color: var(--muted); }
   .clock { margin-top: 18px; display: inline-flex; gap: 14px; align-items: center; font: 600 30px var(--font); color: var(--bad);
     background: color-mix(in oklab, var(--bad) 10%, white); padding: 14px 26px; border-radius: 999px; }
 
@@ -66,6 +64,12 @@
   .arrow { font-size: 120px; color: var(--muted); }
 
   /* ask */
+  .statusgrid { display: flex; gap: 36px; margin-top: 46px; justify-content: center; }
+  .st { width: 560px; padding: 38px 46px; text-align: left; }
+  .st .lbl { font: 700 22px var(--font); letter-spacing: .08em; text-transform: uppercase; color: #1F8A4C; margin-bottom: 18px; }
+  .st .lbl.warnlbl { color: #B4580B; }
+  .st ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; font-size: 30px; font-weight: 550; }
+  .st li::before { content: "•"; color: var(--muted); margin-right: 14px; }
   .ask-card { padding: 70px 90px; display: flex; flex-direction: column; gap: 26px; align-items: center; text-align: center; }
   .cta { display: inline-flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 650; color: #fff; background: var(--ink); padding: 22px 40px; border-radius: 999px; }
 </style>
@@ -75,55 +79,48 @@
 <div class="stage">
   <div class="bg-mesh"></div>
 
-  <!-- 1. HOOK -->
-  <section class="scene" data-scene="hook">
+  <!-- 1. INTRO: what this video is -->
+  <section class="scene" data-scene="intro">
     <div class="center">
-      <div class="hook-line" data-split="0.15" data-step="0.075">Great candidates aren't lost to <span class="accent">competitors.</span></div>
+      <div class="hook-line" data-split="0.15" data-step="0.075">Recruitment tracker</div>
+      <div class="lead in up" data-o="w:hiring" style="margin-top:28px">Walkthrough for the hiring team · sample data</div>
     </div>
   </section>
 
-  <!-- 2. SILENCE -->
-  <section class="scene" data-scene="silence">
-    <div class="center">
-      <div class="silence in blur" data-o="0.05">They're lost to <span class="quiet">silence.</span></div>
-      <div class="clock in up" data-o="w:silence"><span class="dot"></span> Last contact: 9 days ago</div>
-    </div>
-  </section>
-
-  <!-- 3. PAIN -->
-  <section class="scene" data-scene="pain">
-    <div class="eyebrow in up" style="--o:.1">What it looks like today</div>
-    <div class="h-m in up" style="--o:.2; margin-top: 18px">Three quiet leaks in every hiring week.</div>
+  <!-- 2. BEFORE: how hiring is tracked today -->
+  <section class="scene" data-scene="before">
+    <div class="eyebrow in up" style="--o:.1">Current process</div>
+    <div class="h-m in up" style="--o:.2; margin-top: 18px">How hiring is tracked today</div>
     <div class="pains">
-      <div class="card pain in up dim" data-o="w:cv" style="--x:3.4">
-        <div class="ico">✉︎</div><div class="big">9 days</div><div class="txt">A CV waits in someone's inbox before anyone replies.</div>
+      <div class="card pain in up" data-o="w:email">
+        <div class="ico">✉︎</div><div class="big">CVs by email</div><div class="txt">Applications arrive in several personal inboxes.</div>
       </div>
-      <div class="card pain in up dim" data-o="w:nobody" style="--x:5.4">
-        <div class="ico">☎︎</div><div class="big">Who called?</div><div class="txt">Nobody is sure who spoke to which candidate, or when.</div>
+      <div class="card pain in up" data-o="w:calls">
+        <div class="ico">☎︎</div><div class="big">Call notes</div><div class="txt">Kept in personal files, with no shared record.</div>
       </div>
-      <div class="card pain in up" data-o="w:monday">
-        <div class="ico">▦</div><div class="big">Every Monday</div><div class="txt">The same status report, rebuilt by hand from five places.</div>
+      <div class="card pain in up" data-o="w:weekly">
+        <div class="ico">▦</div><div class="big">Weekly report</div><div class="txt">Compiled by hand from several spreadsheets.</div>
       </div>
     </div>
   </section>
 
   <!-- 4. REVEAL: product name, then the live board rises in -->
-  <section class="scene" data-scene="reveal">
-    <div class="window app" data-track='[{"at":0,"y":700,"s":0.9,"o":0},{"at":"w:every","y":700,"s":0.9,"o":0},{"at":2.6,"y":0,"s":1,"o":1,"dur":1.1}]'>
-      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+  <section class="scene" data-scene="board">
+    <div class="window app" data-track='[{"at":0,"y":700,"s":0.9,"o":0},{"at":"w:board","y":700,"s":0.9,"o":0},{"at":"w:applied","y":0,"s":1,"o":1}]'>
+      <div class="bar"><i></i><i></i><i></i><span class="url">recruitment-tracker / pipeline</span></div>
       <div class="board" data-board="base"></div>
     </div>
-    <div class="center" data-track='[{"at":0,"y":0,"o":1,"s":1},{"at":"w:every","y":0,"o":1,"s":1},{"at":2.3,"y":-160,"s":0.9,"o":0,"dur":0.8}]'>
+    <div class="center" data-track='[{"at":0,"y":0,"o":1,"s":1},{"at":"w:role","y":0,"o":1,"s":1},{"at":"w:stages","y":-160,"s":0.9,"o":0}]'>
       <div class="in scale" style="--o:.05; display:flex; gap:22px; align-items:center"><div class="logo" style="width:84px;height:84px;border-radius:24px"></div>
-        <div class="h-l">Northwind Tracker</div></div>
-      <div class="lead in up" style="--o:.45">One live pipeline for every role and every candidate.</div>
+        <div class="h-l">One board per open role</div></div>
+      <div class="lead in up" style="--o:.45">Applied · Screening · Interview · Offer</div>
     </div>
   </section>
 
   <!-- 5. MOVE: drag a candidate from Screening to Interview, manager gets notified -->
   <section class="scene" data-scene="move">
     <div class="window app">
-      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">recruitment-tracker / pipeline</span></div>
       <div class="board" data-board="move"></div>
       <!-- the dragged card (sits over Screening slot 0, ends at Interview slot 0) -->
       <div class="cand" style="left:390px; top:124px; z-index:12" data-track='[{"at":0,"x":0,"y":0,"r":0,"s":1},{"at":"w:candidate","x":0,"y":0,"r":0,"s":1},{"at":1.35,"x":0,"y":-8,"r":-2.5,"s":1.04,"dur":0.25},{"at":2.3,"x":354,"y":-8,"r":2,"s":1.04,"dur":0.95},{"at":2.6,"x":354,"y":0,"r":0,"s":1,"dur":0.3}]'>
@@ -140,25 +137,25 @@
   <!-- 6. ALERT: zoom into the board, the quiet candidate gets flagged -->
   <section class="scene" data-scene="alert">
     <div class="window app">
-      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">recruitment-tracker / pipeline</span></div>
       <div style="position:absolute; left:0; top:52px; right:0; bottom:0; overflow:hidden; background:#FAFAF8">
-        <div class="zoomwrap" data-track='[{"at":0,"x":0,"y":0,"s":1},{"at":"w:quiet","x":0,"y":0,"s":1},{"at":2.4,"x":198,"y":-42,"s":1.8,"dur":1.3}]'>
+        <div class="zoomwrap" data-track='[{"at":0,"x":0,"y":0,"s":1},{"at":"w:contact","x":0,"y":0,"s":1},{"at":2.4,"x":198,"y":-42,"s":1.8,"dur":1.3}]'>
           <div class="board" data-board="alert" style="top:0"></div>
-          <div class="ring in scale" data-o="w:flags" style="left:30px; top:184px; width:342px; height:116px"></div>
+          <div class="ring in scale" data-o="w:marks" style="left:30px; top:184px; width:342px; height:116px"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 7. REPORT: the Monday report builds itself -->
+  <!-- 7. REPORT: weekly report from the same data -->
   <section class="scene" data-scene="report">
     <div class="window app">
-      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / weekly report</span></div>
+      <div class="bar"><i></i><i></i><i></i><span class="url">recruitment-tracker / weekly report</span></div>
       <div class="board">
         <div class="kpis">
           <div class="card kpi in up" data-o="0.4"><div class="lbl">Time to hire</div><div class="val"><span data-count="23" data-at="w:time" data-dur="1.4" data-suffix=" days"></span></div><div class="sub">median, last 90 days</div></div>
-          <div class="card kpi in up" data-o="0.55"><div class="lbl">Stalled at screening</div><div class="val" style="color:#B4580B"><span data-count="7" data-at="w:stall" data-dur="1"></span></div><div class="sub">candidates waiting over 5 days</div></div>
-          <div class="card kpi in up" data-o="0.7"><div class="lbl">Best source</div><div class="val"><span data-count="41" data-at="w:sources" data-dur="1.2" data-suffix="%"></span></div><div class="sub">of hires came from referrals</div></div>
+          <div class="card kpi in up" data-o="0.55"><div class="lbl">Waiting at screening</div><div class="val" style="color:#B4580B"><span data-count="7" data-at="w:waiting" data-dur="1"></span></div><div class="sub">candidates waiting over 5 days</div></div>
+          <div class="card kpi in up" data-o="0.7"><div class="lbl">Top source</div><div class="val"><span data-count="41" data-at="w:source" data-dur="1.2" data-suffix="%"></span></div><div class="sub">of hires came from referrals</div></div>
         </div>
         <div class="card chart in up" data-o="0.85">
           <h5>Hires by source, this quarter</h5>
@@ -174,33 +171,31 @@
     </div>
   </section>
 
-  <!-- 8. RESULT -->
-  <section class="scene" data-scene="result">
+  <!-- 8. STATUS: what works, what doesn't yet -->
+  <section class="scene" data-scene="status">
     <div class="center">
-      <div class="eyebrow in up" style="--o:.2">Time to shortlist · sample team</div>
-      <div class="delta">
-        <div class="num in up muted" data-o="0.7">12<small>days</small></div>
-        <div class="arrow in fade" data-o="w:shortlist">→</div>
-        <div class="num in scale accent" data-o="w:to"><span data-count="5" data-from="12" data-at="w:to" data-dur="0.9"></span><small>days</small></div>
+      <div class="eyebrow in up" style="--o:.1">Status</div>
+      <div class="h-m in up" style="--o:.2; margin-top:14px">In testing on sample data</div>
+      <div class="statusgrid">
+        <div class="card st in up" data-o="0.6"><div class="lbl">Working</div><ul><li>Role boards and stage changes</li><li>Manager notifications</li><li>No-contact flags</li><li>Weekly report</li></ul></div>
+        <div class="card st in up" data-o="w:import"><div class="lbl warnlbl">Not built yet</div><ul><li>Import from the careers page</li><li>Emails to candidates</li></ul></div>
       </div>
-      <div class="lead in fade" style="--o:3.6">Sample data, for illustration.</div>
     </div>
   </section>
 
-  <!-- 9. ASK -->
-  <section class="scene" data-scene="ask">
+  <!-- 9. NEXT STEP -->
+  <section class="scene" data-scene="next">
     <div class="center">
       <div class="card ask-card in scale" style="--o:.2">
-        <div class="eyebrow">The ask</div>
-        <div class="h-l" style="font-size:84px; white-space:nowrap" data-split="0.35" data-step="0.06">A two-week pilot on <span class="accent">one open role.</span></div>
-        <div class="lead in up" data-o="w:save">If it doesn't save your team time, we stop.</div>
-        <div class="cta in up" data-o="w:stop">Reply “pilot” to start</div>
+        <div class="eyebrow">Next step</div>
+        <div class="h-l" style="font-size:72px; white-space:nowrap" data-split="0.35" data-step="0.06">Comments on the <span class="accent">stages and report fields</span></div>
+        <div class="lead in up" data-o="w:live">Needed before we use it on live roles.</div>
       </div>
     </div>
   </section>
 
-  <div class="brand in fade" style="--s:0; --o:5"><div class="logo"></div>Northwind</div>
-  <div class="sample in fade" style="--s:0; --o:18">Sample product · sample data</div>
+  <div class="brand in fade" style="--s:0; --o:5"><div class="logo"></div>Recruitment tracker</div>
+  <div class="sample in fade" style="--s:0; --o:18">Sample data</div>
   <div class="grain"></div>
 </div>
 
@@ -226,9 +221,9 @@ document.querySelectorAll("[data-board]").forEach((b) => {
       el.style.top = (48 + 118 * k) + "px";
       if (shift) el.dataset.track = JSON.stringify([{at: 0, y: 0}, {at: 1.9, y: 0}, {at: 2.5, y: 118, dur: .5}]);
       if (mode === "move" && name === "Screening") el.dataset.track = JSON.stringify([{at: 0, y: 118}, {at: 1.4, y: 118}, {at: 1.9, y: 0, dur: .45}]);
-      if (mode === "alert" && c[4] !== "quiet") { el.classList.add("out"); el.dataset.x = "w:flags"; }
+      if (mode === "alert" && c[4] !== "quiet") { el.classList.add("out"); el.dataset.x = "w:marks"; }
       el.innerHTML = `<div class="av" style="background:${c[3]}">${c[0]}</div><div class="nm">${c[1]}</div><div class="rl">${c[2]}</div>` +
-        (mode === "alert" && c[4] === "quiet" ? `<div class="badge warn in scale" data-o="w:flags">No contact · 5 days</div>` : "");
+        (mode === "alert" && c[4] === "quiet" ? `<div class="badge warn in scale" data-o="w:marks">No contact · 5 days</div>` : "");
       col.appendChild(el);
     });
     b.appendChild(col);

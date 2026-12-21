@@ -1,6 +1,10 @@
-# Reference example for the motion pipeline: a 60-second product demo for a busy decision-maker.
-# Fictional product and SAMPLE data (labelled on screen). Structure: hook -> stakes -> pain -> reveal -> 3 proofs -> result -> ask.
-output_name: northwind_tracker_demo
+# Reference example for the motion pipeline: a one-minute walkthrough of an INTERNAL tool for a colleague
+# who has no time to meet. Generic tracker, SAMPLE data (labelled on screen). Plain operational English per
+# standards/WRITING.md: current process -> how the tool works -> status and limits -> what is needed from the viewer.
+purpose: internal
+audience: hiring manager who will use the tracker and approve it for live roles
+register: plain operational English, as a colleague explaining a screen
+output_name: recruitment_tracker_walkthrough
 voice: {engine: kokoro, voice: af_heart, speed: 1.0, whisper_lang: en}
 captions: true
 progress: true
@@ -8,36 +12,32 @@ lead_in: 0.5
 tail: 0.8
 music:
   model: facebook/musicgen-medium
-  prompt: "modern minimal product launch music, warm felt piano motif, soft analog synth pads, subtle deep sub bass, crisp light electronic percussion, optimistic and calm, polished clean mix, 100 bpm"
-  level_db: -16
+  prompt: "quiet minimal background music for a workplace walkthrough, soft felt piano, light warm pads, no drums, calm and neutral, clean mix, 90 bpm"
+  level_db: -20
   seed: 11
 scenes:
-  - id: hook
-    narration: "Most hiring teams don't lose great candidates to competitors."
+  - id: intro
+    narration: "This is a one-minute walkthrough of the recruitment tracker for the hiring team. Everything on screen is sample data."
     pad_before: 0.6
-    pad_after: 0.2
-  - id: silence
-    narration: "They lose them to silence."
-    pad_before: 0.15
-    pad_after: 0.9
-  - id: pain
-    narration: "A CV waits nine days in someone's inbox. Nobody is sure who called whom. And every Monday, someone rebuilds the same status report, by hand."
     pad_after: 0.7
-  - id: reveal
-    narration: "Northwind Tracker puts every role, every candidate, and every conversation in one live pipeline."
+  - id: before
+    narration: "At the moment, CVs arrive by email, calls are noted in personal files, and the weekly report is compiled by hand from several spreadsheets."
+    pad_after: 0.8
+  - id: board
+    narration: "In the tracker, each open role has a board with four stages: applied, screening, interview and offer."
     pad_after: 0.8
   - id: move
-    narration: "Drag a candidate forward, and the hiring manager sees it the same second. No emails. No chasing."
+    narration: "A recruiter moves a candidate to the next stage, and the hiring manager for that role gets a notification."
     pad_after: 0.8
   - id: alert
-    narration: "If anyone goes quiet for five days, the tracker flags them, before they drift away."
+    narration: "If a candidate has had no contact for five working days, the tracker marks the card so the recruiter can follow up."
     pad_after: 0.8
   - id: report
-    narration: "And Monday's report builds itself: time to hire, where candidates stall, and which sources actually deliver."
+    narration: "The weekly report uses the same data: median time to hire, candidates waiting at screening, and hires by source."
     pad_after: 0.9
-  - id: result
-    narration: "In this sample team, time to shortlist fell from twelve days to five."
-    pad_after: 1.0
-  - id: ask
-    narration: "Let's run a two-week pilot on one open role. If it doesn't save your team time, we stop."
+  - id: status
+    narration: "The tracker is in testing. It does not yet import applications from the careers page or send emails to candidates."
+    pad_after: 0.9
+  - id: next
+    narration: "Before we use it on live roles, I would like your comments on the four stages and the report fields."
     pad_after: 1.6
