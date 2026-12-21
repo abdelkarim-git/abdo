@@ -1,0 +1,37 @@
+output_name: workbench_demo
+product: AI Workbench
+voice: en-US-AriaNeural
+rate: "+4%"
+lang: en
+brand:
+  accent: "#5B8CFF"
+  accent2: "#B66BFF"
+  background: "#05070D"
+music: {bpm: 92, semitones: 0}
+scenes:
+  - kind: intro
+    title: AI Workbench
+    subtitle: From intention to finished work
+    narration: Meet the AI Workbench. You describe the outcome. It plans, builds, checks and delivers.
+  - kind: feature
+    title: Research
+    subtitle: Sources, not guesses
+    screen_title: Autonomous research
+    bullets: ["Web and literature search", "Structured data providers", "Cited, graded findings"]
+    narration: Research runs across the web, papers and structured data, and every finding carries its source.
+  - kind: feature
+    title: Create
+    subtitle: Decks, docs, designs
+    screen_title: Professional deliverables
+    bullets: [Reports and proposals, Slide decks and diagrams, Arabic-first layouts]
+    narration: Findings become finished deliverables, reports, decks, diagrams and designs, in English or Arabic.
+  - kind: feature
+    title: Produce
+    subtitle: 3D, voice, music
+    screen_title: Media production
+    bullets: [Blender 3D animation, Neural narration, Score and captions]
+    narration: And it produces media end to end. This very video was scripted, voiced, scored and rendered in Blender, automatically.
+  - kind: outro
+    title: Just ask.
+    subtitle: Your intentions, delivered
+    narration: Just ask. Your intentions, delivered.

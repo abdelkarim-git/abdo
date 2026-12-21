@@ -1,0 +1,139 @@
+# AI Workbench capability registry (source of truth).
+# status: verified (smoke test passed on `tested`), installed (not yet tested), blocked (needs a host/sign-in), connector (claude.ai side)
+# tier: always (installed by bootstrap), on-demand (install when needed), connector (no install)
+# `wb doctor` re-runs every `test` and rewrites status/tested in REGISTRY.md.
+
+media:
+  - id: blender5
+    what: Blender 5 as a Python module (bpy), Cycles CPU rendering, procedural 3D scenes and animation
+    use_when: 3D product shots, animated demos, logo reveals, data sculptures
+    how: $WB_BPY -I script.py  # script imports bpy
+    deps: [py311 venv, bpy wheel from PyPI]
+    tier: always
+    test: $WB_BPY -I -c "import bpy;print(bpy.app.version_string)"
+    notes: No GPU. Cycles CPU ~1.3 s/frame at 480x270/4spp, plan 960x540 for finals. EEVEE on software GL is ~10x slower.
+  - id: blender4-cli
+    what: apt Blender 4.0 binary (GUI-less `blender -b`), for .blend files needing the full app
+    how: blender -b file.blend -P script.py
+    tier: always
+    test: blender --version | head -1
+  - id: edge-tts
+    what: Microsoft neural voices (free), 400+ voices incl. Egyptian/Gulf/MSA Arabic, word timings for captions
+    use_when: narration, voice-overs, audio versions of docs
+    how: wb say "text" out.mp3 --voice ar-EG-SalmaNeural
+    tier: always
+    test: edge-tts --voice en-US-AriaNeural --text test --write-media /tmp/wbt.mp3 && test -s /tmp/wbt.mp3
+    notes: Needs speech.platform.bing.com and proxy CA in certifi (bootstrap). AndrewMultilingual voice fails; Aria/Guy/Ryan/Salma/Shakir work.
+  - id: espeak-ng
+    what: offline robotic TTS fallback
+    tier: always
+    test: espeak-ng --version
+  - id: piper-tts
+    what: offline neural TTS (self-hosted)
+    tier: always
+    status_hint: blocked until Hugging Face CDN hosts are allowed (voice models)
+    test: python -I -c "import piper"
+  - id: faster-whisper
+    what: speech-to-text, transcription, caption timing, meeting/interview transcripts (EN/AR)
+    tier: always
+    status_hint: library installed; models need Hugging Face CDN hosts
+    test: python -I -c "import faster_whisper"
+  - id: ffmpeg
+    what: video/audio encode, mux, loudness normalisation, burned captions (libass)
+    tier: always
+    test: ffmpeg -hide_banner -filters | grep -q subtitles
+  - id: sox
+    what: audio effects/synthesis CLI
+    tier: always
+    test: sox --version
+  - id: product-demo-pipeline
+    what: spec.yaml -> scripted, narrated, scored, captioned 3D Blender MP4 + SRT + poster
+    use_when: product demos, explainer videos, ads, proof-of-concept walkthroughs
+    how: wb demo spec.yaml OUT [--preview]
+    deps: [blender5, edge-tts, ffmpeg, pillow]
+    tier: always
+    test: python -I $WB_REPO/pipelines/product_demo/make_demo.py --help
+  - id: explainer-pipeline
+    what: screenshots + statement cards + pain/fix splits -> narrated 1080p walkthrough with zooms, callouts, music, captions (fast, 2D)
+    use_when: product walkthroughs, proof-of-concept demos for busy stakeholders, pain-point -> solution stories, social ads
+    how: wb explain spec.yaml OUT
+    deps: [edge-tts, ffmpeg, pillow]
+    tier: always
+    test: python -I $WB_REPO/pipelines/explainer/make_explainer.py --help
+  - id: moviepy-pillow-opencv
+    what: 2D compositing, image generation, frame processing, Arabic text shaping (Pillow+raqm)
+    tier: always
+    test: python -I -c "import moviepy, cv2; from PIL import features; assert features.check('raqm')"
+
+docs_and_design:
+  - id: marp
+    what: Markdown -> slide decks (PDF/PPTX/HTML)
+    how: marp deck.md --pdf --allow-local-files
+    tier: always
+    test: marp --version
+  - id: mermaid
+    what: diagrams as code (flowcharts, org charts, sequence, gantt) -> SVG/PNG
+    how: wb diagram in.mmd out.svg
+    tier: always
+    test: mmdc --version
+  - id: office-pdf
+    what: python-docx, python-pptx, openpyxl, reportlab, weasyprint (HTML->PDF), pymupdf, LibreOffice headless, pandoc
+    tier: always
+    test: python -I -c "import docx, pptx, openpyxl, reportlab, weasyprint, fitz" && pandoc --version | head -1
+  - id: markitdown
+    what: any file (PDF, DOCX, PPTX, XLSX, HTML, images) -> clean Markdown for reading/RAG
+    how: markitdown file.pdf > file.md
+    tier: always
+    test: markitdown --help >/dev/null
+  - id: ocr
+    what: tesseract OCR English + Arabic, poppler PDF tools
+    tier: always
+    test: tesseract --list-langs | grep -q ara
+  - id: graphviz-inkscape
+    what: graph layout (dot), vector editing/export (inkscape CLI)
+    tier: always
+    test: dot -V && inkscape --version
+  - id: fonts
+    what: Noto (Latin), Amiri, KacstOne (Arabic), Noto Color Emoji
+    tier: always
+    test: fc-list | grep -qi amiri
+
+data_and_research:
+  - id: data-stack
+    what: pandas, polars, duckdb, networkx (ONA/sociograms), matplotlib, plotly+kaleido
+    tier: always
+    test: python -I -c "import pandas, polars, duckdb, networkx, plotly, kaleido"
+  - id: web-extract
+    what: httpx, trafilatura, beautifulsoup4, feedparser, playwright (Chromium in /opt/pw-browsers)
+    tier: always
+    test: python -I -c "import trafilatura, feedparser, playwright"
+  - id: vector-memory
+    what: lancedb + fastembed local semantic search over documents
+    tier: always
+    status_hint: embedding models need Hugging Face CDN hosts
+    test: python -I -c "import lancedb, fastembed"
+  - id: playwright-mcp
+    what: MCP server for browser automation inside the container
+    how: npx @playwright/mcp (from /opt/wb)
+    tier: on-demand
+    test: test -d $WB_HOME/node_modules/@playwright/mcp
+
+connectors:  # claude.ai side, no install; status as of 2026-12-21
+  - {id: firecrawl, what: "web/dev/gov/paper search, scraping, Alexandria structured data, people/company enrichment", tier: connector}
+  - {id: pubmed, what: biomedical literature, tier: connector}
+  - {id: google-workspace, what: "Gmail, Calendar, Drive, Docs, Sheets, Slides", tier: connector}
+  - {id: canva, what: "designs, brand templates, AI images/video, export", tier: connector}
+  - {id: figma, what: "design files, FigJam diagrams, design-to-code, image/vector generation", tier: connector}
+  - {id: subframe, what: "UI page/component design with React+Tailwind code", tier: connector}
+  - {id: mobbin, what: UI/UX reference screens and flows, tier: connector}
+  - {id: opus-growth, what: "Google/Meta/TikTok/LinkedIn ads, GA4, Search Console, SEO, WordPress, YouTube", tier: connector}
+  - {id: claude-docs-artifacts, what: "shareable docs, pages, dashboards, decks", tier: connector}
+  - {id: slack, what: messaging, tier: connector, status_hint: "connect incomplete (needs Abdo's sign-in)"}
+  - {id: ahrefs, what: SEO analytics, tier: connector, status_hint: "connect incomplete"}
+  - {id: microsoft-365, what: "Outlook/Teams/SharePoint", tier: connector, status_hint: not connected}
+  - {id: theysaid, what: AI usability tests, tier: connector, status_hint: sign-in expired}
+
+retired_or_skipped:
+  - {id: eevee, why: "software GL only: ~19 s/frame vs Cycles ~2 s"}
+  - {id: ollama-local-llm, why: "no GPU, 4 cores; Claude itself is the model. Revisit if a GPU box is attached"}
+  - {id: blender-mcp, why: "needs a GUI Blender; bpy scripting is more reliable headless"}

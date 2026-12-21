@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# wb: AI Workbench command line. Run `wb help`.
+set -uo pipefail
+WB_REPO=${WB_REPO:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}
+export WB_REPO
+[ -f /opt/wb/env.sh ] && . /opt/wb/env.sh
+PY="${WB_HOME:-/opt/wb}/venv/bin/python"
+cmd=${1:-help}; shift || true
+case "$cmd" in
+  bootstrap) bash "$WB_REPO/bootstrap.sh" "$@" ;;
+  doctor)    "$PY" -I "$WB_REPO/bin/doctor.py" "$@" ;;
+  scout)     "$PY" -I "$WB_REPO/bin/scout.py" "$@" ;;
+  demo)      "$PY" -I "$WB_REPO/pipelines/product_demo/make_demo.py" "$@" ;;
+  explain)   "$PY" -I "$WB_REPO/pipelines/explainer/make_explainer.py" "$@" ;;
+  say)       # wb say "text" out.mp3 [--voice V]
+             text=$1; out=$2; shift 2; voice=en-US-AriaNeural
+             [ "${1:-}" = "--voice" ] && voice=$2
+             edge-tts --voice "$voice" --text "$text" --write-media "$out" --write-subtitles "${out%.*}.vtt" ;;
+  voices)    edge-tts --list-voices | grep -iE "${1:-.}" ;;
+  diagram)   # wb diagram in.mmd out.svg|png
+             cfg=$(mktemp --suffix .json); printf '{"executablePath":"%s","args":["--no-sandbox"]}' "$PUPPETEER_EXECUTABLE_PATH" > "$cfg"
+             mmdc -i "$1" -o "$2" -p "$cfg" -b transparent ;;
+  deck)      marp --no-stdin "$1" --allow-local-files ${2:+-o "$2"} ;;
+  tomd)      markitdown "$1" ;;
+  ocr)       tesseract "$1" - -l "${2:-ara+eng}" ;;
+  registry)  cat "$WB_REPO/registry/REGISTRY.md" ;;
+  help|*)    cat <<EOF
+wb bootstrap            install/repair everything into /opt/wb (idempotent)
+wb doctor [--quick]     run every registry smoke test, rewrite registry/REGISTRY.md
+wb scout                check registry tools for new releases + scan for new candidates
+wb demo SPEC OUT [--preview]   animated 3D product demo video (Blender+voice+music+captions)
+wb explain SPEC OUT     fast 2D walkthrough video from screenshots, cards, pain/fix splits
+wb say TEXT OUT.mp3 [--voice V]  neural narration (+ .vtt captions)
+wb voices [filter]      list voices, e.g. wb voices ar-
+wb diagram IN.mmd OUT.svg   Mermaid diagram
+wb deck IN.md [OUT.pdf|.pptx]  Marp slide deck
+wb tomd FILE            any document to Markdown
+wb ocr IMAGE [langs]    OCR (default ara+eng)
+wb registry             print the capability registry
+EOF
+  ;;
+esac

@@ -1,0 +1,27 @@
+output_name: workbench_tour
+product: AI Workbench
+voice: en-US-GuyNeural
+rate: "+6%"
+lang: en
+brand: {accent: "#4F7DFF", accent2: "#A46BFF", background: "#0B1020"}
+music: {bpm: 100, semitones: -2}
+scenes:
+  - kind: card
+    tag: 60-second tour
+    title: Your intentions, delivered as finished work
+    subtitle: One environment for research, documents, design and media
+    narration: Here is a one minute tour of the AI Workbench, the environment Claude now uses to deliver finished work.
+  - kind: split
+    left: {title: Before, bullets: ["Tools scattered across chats", "Setup repeated every session", "Instructions instead of outcomes"]}
+    right: {title: Now, bullets: ["One registry of tested tools", "Rebuilt automatically each session", "Finished videos, decks and reports"]}
+    narration: Before, tools were scattered and every session started from scratch. Now there is one registry of tested tools, rebuilt automatically, producing finished outcomes.
+  - kind: shot
+    image: registry_screen.png
+    focus: [0.0, 0.12, 0.75, 0.45]
+    callouts:
+      - {box: [0.02, 0.2, 0.7, 0.06], text: "Tested today", at: 0.45}
+    narration: The capability registry lists every tool, when to use it, and whether it passed its test today.
+  - kind: card
+    title: Just ask.
+    subtitle: Video demos, research, decks, ads, analysis
+    narration: So just ask. Demo videos, research, decks, ads and analysis, delivered.

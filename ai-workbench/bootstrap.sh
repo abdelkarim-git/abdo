@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# AI Workbench bootstrap: idempotent installer for the cloud container.
+# Safe to re-run. Installs into /opt/wb and never touches project folders.
+#   bash bootstrap.sh            # everything (core + media)
+#   WB_TIER=core bash bootstrap.sh   # skip Blender/media extras
+set -uo pipefail
+WB=${WB_HOME:-/opt/wb}
+TIER=${WB_TIER:-all}
+CA=/root/.ccr/ca-bundle.crt
+mkdir -p "$WB" "$WB/models" "$WB/cache"
+log(){ printf '[wb-bootstrap] %s\n' "$*"; }
+
+# 1. System packages (Ubuntu 24.04)
+APT_CORE="sox libsox-fmt-mp3 fonts-noto-core fonts-hosny-amiri fonts-kacst fonts-noto-color-emoji espeak-ng tesseract-ocr tesseract-ocr-ara poppler-utils graphviz"
+APT_MEDIA="blender inkscape"
+PKGS="$APT_CORE"; [ "$TIER" = all ] && PKGS="$PKGS $APT_MEDIA"
+missing=$(for p in $PKGS; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done)
+if [ -n "$missing" ]; then
+  log "apt: $missing"
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $missing >/dev/null || log "apt install had errors"
+fi
+
+# 2. Main Python env (3.12)
+if [ ! -x "$WB/venv/bin/python" ]; then uv venv -q --python 3.12 "$WB/venv"; fi
+VIRTUAL_ENV="$WB/venv" uv pip install -q \
+  edge-tts piper-tts faster-whisper moviepy pydub pillow opencv-python-headless numpy scipy \
+  matplotlib plotly kaleido pandas polars duckdb networkx openpyxl python-docx python-pptx \
+  reportlab weasyprint pymupdf "markitdown[all]" fastembed lancedb arabic-reshaper python-bidi \
+  pyarabic playwright jinja2 pyyaml rich typer httpx beautifulsoup4 trafilatura feedparser \
+  || log "pip core had errors"
+# hf_xet talks to cas-server.xethub.hf.co, which the proxy may block; plain HTTP download is safer.
+VIRTUAL_ENV="$WB/venv" uv pip uninstall -q hf_xet 2>/dev/null || true
+# edge-tts/aiohttp use certifi, not the system store: append the proxy CA once.
+if [ -f "$CA" ]; then
+  CB=$("$WB/venv/bin/python" -c 'import certifi;print(certifi.where())')
+  grep -q ccr-agent-proxy "$CB" || { echo "# ccr-agent-proxy" >> "$CB"; cat "$CA" >> "$CB"; }
+fi
+
+# 3. Blender 5 as a Python module (bpy wheel from PyPI, needs Python 3.11)
+if [ "$TIER" = all ]; then
+  [ -x "$WB/py311/bin/python" ] || uv venv -q --python 3.11 "$WB/py311"
+  "$WB/py311/bin/python" -c 'import bpy' 2>/dev/null || VIRTUAL_ENV="$WB/py311" uv pip install -q bpy numpy || log "bpy install failed (apt blender 4.x still available)"
+fi
+
+# 4. Node tools
+if [ ! -d "$WB/node_modules/@marp-team" ]; then
+  (cd "$WB" && { [ -f package.json ] || npm init -y >/dev/null; } && npm i -s @mermaid-js/mermaid-cli @marp-team/marp-cli @playwright/mcp >/dev/null) || log "npm had errors"
+fi
+
+# 5. Environment file + CLI on PATH
+CHROME=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)
+cat > "$WB/env.sh" <<EOF
+export WB_HOME=$WB
+export PATH=$WB/venv/bin:$WB/node_modules/.bin:\$PATH
+export SSL_CERT_FILE=\${SSL_CERT_FILE:-$CA}
+export REQUESTS_CA_BUNDLE=\${REQUESTS_CA_BUNDLE:-$CA}
+export HF_HOME=$WB/models/hf
+export PUPPETEER_EXECUTABLE_PATH=$CHROME
+export CHROME_PATH=$CHROME
+export WB_BPY=$WB/py311/bin/python
+EOF
+grep -q "$WB/env.sh" /root/.bashrc 2>/dev/null || echo "[ -f $WB/env.sh ] && . $WB/env.sh" >> /root/.bashrc
+REPO_DIR=$(cd "$(dirname "$0")" && pwd)
+ln -sf "$REPO_DIR/bin/wb" /usr/local/bin/wb
+echo "export WB_REPO=$REPO_DIR" >> "$WB/env.sh"
+log "done (tier=$TIER). Source $WB/env.sh, then run: wb doctor"
