@@ -4,6 +4,22 @@
 # `wb doctor` re-runs every `test` and rewrites status/tested in REGISTRY.md.
 
 media:
+  - id: qwen3-tts-clone
+    what: Qwen3-TTS 0.6B-Base zero-shot voice cloning (Apache 2.0), English and 9 other languages, no Arabic
+    use_when: English narration in Abdo's own voice (consented), once he approves the sample
+    how: /opt/wb/ml/bin/python -I script.py  # Qwen3TTSModel.create_voice_clone_prompt(ref_audio, ref_text) then generate_voice_clone(..., max_new_tokens=400)
+    deps: [ml venv, qwen-tts, HF model Qwen/Qwen3-TTS-12Hz-0.6B-Base (2.5 GB)]
+    tier: on-demand (WB_VOICE_CLONE=1 in bootstrap)
+    test: /opt/wb/ml/bin/python -I -c "import qwen_tts"
+    notes: "About 5-6x slower than realtime on 4 CPU cores. ref_text must match the reference clip word for word; cut the clip with -ss before -i and check its loudness (a silent clip still 'works' and gives a stranger's voice). Voice recordings never go in this public repo."
+  - id: chatterbox-multilingual
+    what: Chatterbox multilingual TTS with zero-shot cloning (MIT), 23 languages incl. Arabic
+    use_when: Arabic narration in Abdo's voice; MSA tested well, Egyptian weaker
+    how: /opt/wb/tts/bin/python -I script.py  # ChatterboxMultilingualTTS.from_pretrained(device="cpu").generate(text, language_id="ar", audio_prompt_path=ref)
+    deps: [tts venv (py3.11), chatterbox-tts 0.1.7, setuptools<81 for perth watermarker, HF ResembleAI/chatterbox (~3 GB)]
+    tier: on-demand (WB_VOICE_CLONE=1 in bootstrap)
+    test: /opt/wb/tts/bin/python -I -c "import perth, chatterbox.mtl_tts"
+    notes: "About 4-8x slower than realtime on CPU. Output carries the Perth audio watermark. Never use for Qur'anic recitation."
   - id: blender5
     what: Blender 5 as a Python module (bpy), Cycles CPU rendering, procedural 3D scenes and animation
     use_when: 3D product shots, animated demos, logo reveals, data sculptures

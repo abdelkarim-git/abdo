@@ -53,6 +53,13 @@ for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "$WB/models/kokoro/$f" ] || curl -sfSL -o "$WB/models/kokoro/$f" "https://huggingface.co/fastrtc/kokoro-onnx/resolve/main/$f" || { rm -f "$WB/models/kokoro/$f"; log "kokoro $f not downloaded"; }
 done
 
+# Optional voice cloning (large models, ~6 GB). Run with WB_VOICE_CLONE=1.
+if [ "${WB_VOICE_CLONE:-0}" = 1 ]; then
+  VIRTUAL_ENV="$WB/ml" uv pip install -q qwen-tts || log "qwen-tts install failed"
+  [ -x "$WB/tts/bin/python" ] || uv venv -q -p 3.11 "$WB/tts"
+  VIRTUAL_ENV="$WB/tts" uv pip install -q chatterbox-tts "setuptools<81" || log "chatterbox install failed"
+fi
+
 # 3. Blender 5 as a Python module (bpy wheel from PyPI, needs Python 3.11)
 if [ "$TIER" = all ]; then
   [ -x "$WB/py311/bin/python" ] || uv venv -q --python 3.11 "$WB/py311"
