@@ -326,12 +326,13 @@ def master(video, mix, out, spec, tl, total, report):
     I = re.findall(r"I:\s+(-?[\d.]+) LUFS", loud); TP = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", loud)
     qa = {"video": str(mp4), "seconds": round(total, 1), "integrated_lufs": float(I[-1]) if I else None,
           "true_peak_dbfs": float(TP[-1]) if TP else None, "narration_wer_by_scene": report,
-          "max_wer": max([r["wer"] for r in report] or [0]), "contact_sheet": str(sheet), "poster": str(poster)}
+          "max_wer": float(max([r["wer"] for r in report] or [0])), "contact_sheet": str(sheet), "poster": str(poster)}
     qa["checks"] = {
         "loudness -14±1 LUFS": qa["integrated_lufs"] is not None and abs(qa["integrated_lufs"] + 14) <= 1,
         "true peak <= -1 dBFS": qa["true_peak_dbfs"] is not None and qa["true_peak_dbfs"] <= -0.9,
         "narration intelligible (WER <= 8% per scene)": qa["max_wer"] <= 0.08,
     }
+    qa["checks"] = {k: bool(v) for k, v in qa["checks"].items()}
     (out / "qa.json").write_text(json.dumps(qa, ensure_ascii=False, indent=1))
     return qa
 
