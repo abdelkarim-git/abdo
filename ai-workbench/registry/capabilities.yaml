@@ -162,6 +162,24 @@ connectors:  # claude.ai side, no install; status as of 2026-12-21
   - {id: microsoft-365, what: "Outlook/Teams/SharePoint", tier: connector, status_hint: not connected}
   - {id: theysaid, what: AI usability tests, tier: connector, status_hint: sign-in expired}
 
+plugins:  # claude.ai plugins; enabled = active in Abdo's account, suggested = install card shown 2026-12-21
+  - {id: small-business, status: enabled, use: "ads, AP, cash flow, hiring screener, proposals, reports (Pyraviu ops)"}
+  - {id: operations, status: enabled, use: "process docs, SOPs, RACI, risk, vendor review, status reports"}
+  - {id: marketing, status: enabled, use: "campaigns, content, brand review, SEO (Pyraviu marketing register)"}
+  - {id: design, status: enabled, use: "critique, accessibility, UX copy, handoff, user research"}
+  - {id: cowork-plugin-management, status: enabled, use: "create or customise plugins"}
+  - {id: telegram, status: enabled, use: "Telegram channel access"}
+  - {id: frontend-design, status: enabled, use: "distinctive UI direction for compositions and pages"}
+  - {id: human-resources, status: suggested, plugin_id: plugin_011zeAdiDHJP7dzqUwNYzYVP, use: "HQ recruiting, onboarding, performance, policy"}
+  - {id: data, status: suggested, plugin_id: plugin_0153QbrfDvjVzxFdadfBi5S8, use: "SQL, analysis, dashboards for tracker reports"}
+  - {id: product-management, status: suggested, plugin_id: plugin_01UmckpFonrPUJ3LL3UoxDP7, use: "specs, roadmaps, research synthesis (Quran app, tracker)"}
+  - {id: productivity, status: suggested, plugin_id: plugin_017DmENAqRUmQKRpUbJo96m1, use: "tasks, daily planning, work memory"}
+  - {id: engineering, status: suggested, plugin_id: plugin_013ZVLzwpXfQ4b9BjchCpoHf, use: "code review, architecture, incidents, tech docs (Quran app)"}
+  - {id: remotion, status: suggested, plugin_id: plugin_01JDeXWVDGBcvjLeLqQwb5bB, use: "React programmatic video; second route beside pipelines/motion"}
+  - {id: finance, status: suggested, plugin_id: plugin_01Ng9wHENBs23L3Cn7Nz3btG, use: "statements, reconciliation, variance (Pyraviu)"}
+  - {id: legal, status: suggested, plugin_id: plugin_01B6ojDrR1bv46mnyXCF9sxd, use: "contracts, NDAs, compliance"}
+  - {id: candidates-not-suggested, list: "employment-legal, motion-reel, it-reelsmaker, sales, comp-skills, education-skills-library", why: "community or overlapping; revisit in weekly scout"}
+
 retired_or_skipped:
   - {id: eevee, why: "software GL only: ~19 s/frame vs Cycles ~2 s"}
   - {id: ollama-local-llm, why: "no GPU, 4 cores; Claude itself is the model. Revisit if a GPU box is attached"}
