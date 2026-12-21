@@ -28,6 +28,8 @@ VIRTUAL_ENV="$WB/venv" uv pip install -q \
   reportlab weasyprint pymupdf "markitdown[all]" fastembed lancedb arabic-reshaper python-bidi \
   pyarabic playwright jinja2 pyyaml rich typer httpx beautifulsoup4 trafilatura feedparser \
   || log "pip core had errors"
+# faster-whisper 1.2 passes av.open(metadata_errors=...), removed after PyAV 16
+VIRTUAL_ENV="$WB/venv" uv pip install -q --only-binary=:all: "av>=16,<17" || log "av pin failed"
 # hf_xet talks to cas-server.xethub.hf.co, which the proxy may block; plain HTTP download is safer.
 VIRTUAL_ENV="$WB/venv" uv pip uninstall -q hf_xet 2>/dev/null || true
 # edge-tts/aiohttp use certifi, not the system store: append the proxy CA once.
@@ -35,6 +37,14 @@ if [ -f "$CA" ]; then
   CB=$("$WB/venv/bin/python" -c 'import certifi;print(certifi.where())')
   grep -q ccr-agent-proxy "$CB" || { echo "# ccr-agent-proxy" >> "$CB"; cat "$CA" >> "$CB"; }
 fi
+
+# 2b. Offline Piper voices (needs huggingface.co + us.aws.cdn.hf.co)
+mkdir -p "$WB/models/piper"
+for f in en/en_US/ryan/high/en_US-ryan-high.onnx ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx; do
+  for g in "$f" "$f.json"; do b="$WB/models/piper/$(basename "$g")"
+    [ -s "$b" ] || curl -sfSL -o "$b" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$g" || { rm -f "$b"; log "piper voice $g not downloaded"; }
+  done
+done
 
 # 3. Blender 5 as a Python module (bpy wheel from PyPI, needs Python 3.11)
 if [ "$TIER" = all ]; then

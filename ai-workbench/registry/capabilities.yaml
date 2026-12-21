@@ -31,13 +31,13 @@ media:
   - id: piper-tts
     what: offline neural TTS (self-hosted)
     tier: always
-    status_hint: blocked until Hugging Face CDN hosts are allowed (voice models)
-    test: python -I -c "import piper"
+    how: echo "text" | piper -m $WB_HOME/models/piper/ar_JO-kareem-medium.onnx -f out.wav  (also en_US-ryan-high)
+    test: echo test | piper -m $WB_HOME/models/piper/en_US-ryan-high.onnx -f /tmp/wbp.wav && test -s /tmp/wbp.wav
   - id: faster-whisper
     what: speech-to-text, transcription, caption timing, meeting/interview transcripts (EN/AR)
     tier: always
-    status_hint: library installed; models need Hugging Face CDN hosts
-    test: python -I -c "import faster_whisper"
+    how: python -c "from faster_whisper import WhisperModel; m=WhisperModel('small', compute_type='int8')"  (models download on first use)
+    test: python -I -c "import faster_whisper, av; assert av.__version__.startswith('16')"
   - id: ffmpeg
     what: video/audio encode, mux, loudness normalisation, burned captions (libass)
     tier: always
@@ -110,7 +110,6 @@ data_and_research:
   - id: vector-memory
     what: lancedb + fastembed local semantic search over documents
     tier: always
-    status_hint: embedding models need Hugging Face CDN hosts
     test: python -I -c "import lancedb, fastembed"
   - id: playwright-mcp
     what: MCP server for browser automation inside the container

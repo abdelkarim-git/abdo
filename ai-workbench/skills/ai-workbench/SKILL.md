@@ -9,15 +9,16 @@ Abdo's durable toolchain lives in the public repo `abdelkarim-git/abdo`, folder 
 
 Abdo wants finished outcomes, not instructions or option lists. Only stop for sign-ins, permissions, spending, or outward/irreversible actions (sending, publishing, launching ads).
 
-## Restore (about 5 minutes cold)
+His Default cloud environment restores it automatically at session start; check with `[ -f /opt/wb/env.sh ]`.
+
+## Restore (seconds if already built, about 5 minutes cold)
 
 ```bash
-[ -d ~/abdo ] || git clone --depth 1 https://github.com/abdelkarim-git/abdo ~/abdo
-bash ~/abdo/ai-workbench/bootstrap.sh && . /opt/wb/env.sh
-wb help
+[ -f /opt/wb/env.sh ] || { [ -d ~/abdo ] || git clone --depth 1 https://github.com/abdelkarim-git/abdo ~/abdo; bash ~/abdo/ai-workbench/bootstrap.sh; }
+. /opt/wb/env.sh && wb help
 ```
 
-Then read `~/abdo/ai-workbench/registry/REGISTRY.md` (what exists, when to use it, tested status) and `~/abdo/ai-workbench/CLAUDE.md` (operating rules). Run `wb doctor` only when you need today's status.
+Then read `$WB_REPO/registry/REGISTRY.md` (what exists, when to use it, tested status) and `$WB_REPO/CLAUDE.md` (operating rules). Run `wb doctor` only when you need today's status.
 
 ## Pick the right tool
 
@@ -35,9 +36,9 @@ Then read `~/abdo/ai-workbench/registry/REGISTRY.md` (what exists, when to use i
 Use connectors (Canva, Figma, Subframe, Opus Growth, Google Workspace, Firecrawl, PubMed) for his accounts and live data, local tools for production.
 
 ## Known limits
-- No GPU, 4 cores: Blender renders with Cycles CPU. Preview first; finals at 1280x720 run 30-90 min in the background.
+- No GPU, 4 cores: Blender renders with Cycles CPU. Preview first; render finals at 960x540 and deliver upscaled (`deliver_width`), 60-90 min in the background.
 - Blender can't shape Arabic; the pipelines pre-render Arabic text with Pillow (raqm).
-- Hugging Face model CDN may be blocked, which stops Whisper/Piper/embedding models; edge-tts still works.
+- Hugging Face model hosts were allowed in the Default environment on 2026-12-21; elsewhere Whisper/Piper/embedding models may fail to download. edge-tts works either way.
 - Playwright: launch Chromium with `executable_path=os.environ["CHROME_PATH"]`.
 - Run Python with `-I` when the working directory has stray .py files.
 

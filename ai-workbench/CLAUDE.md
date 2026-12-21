@@ -14,7 +14,7 @@ This folder (`ai-workbench/` in the public repo `abdelkarim-git/abdo`) is Abdo's
 - No GPU and 4 cores: Cycles CPU only (EEVEE is slower in software GL). Preview at 480x270, final 1280x720 at 6-10 samples. Long renders: run in background with a long timeout, resumable (`use_overwrite=False`).
 - Playwright: launch Chromium with `executable_path=os.environ["CHROME_PATH"]` (browsers are preinstalled in /opt/pw-browsers).
 - Run Python with `-I` when the working directory contains stray .py files.
-- Network: Hugging Face CDN (`us.aws.cdn.hf.co`, `cas-server.xethub.hf.co`) may be blocked; Whisper/Piper/fastembed models need it. edge-tts needs the proxy CA appended to certifi (bootstrap does it).
+- Network: Hugging Face CDN hosts (`us.aws.cdn.hf.co`, `cas-server.xethub.hf.co`) were allowed in the Default environment on 2026-12-21; Whisper/Piper/fastembed models need them. edge-tts needs the proxy CA appended to certifi (bootstrap does it).
 
 ## Adding a capability
 1. Add an entry to `registry/capabilities.yaml` with a `test` command.

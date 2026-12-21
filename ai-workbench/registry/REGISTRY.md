@@ -9,15 +9,16 @@ Status: **verified** = smoke test passed today; **FAILED** = see notes; connecto
 
 | id | what | use when / how | tier | status |
 |---|---|---|---|---|
-| blender5 | Blender 5 as a Python module (bpy), Cycles CPU rendering, procedural 3D scenes and animation | 3D product shots, animated demos, logo reveals, data sculptures `$WB_BPY -I script.py   (script does `import bpy`)` No GPU. Cycles CPU ~1.3 s/frame at 480x270/4spp, plan 960x540 for finals. EEVEE on software GL is ~10x slower. | always | verified |
+| blender5 | Blender 5 as a Python module (bpy), Cycles CPU rendering, procedural 3D scenes and animation | 3D product shots, animated demos, logo reveals, data sculptures `$WB_BPY -I script.py` No GPU. Cycles CPU ~1.3 s/frame at 480x270/4spp, plan 960x540 for finals. EEVEE on software GL is ~10x slower. | always | verified |
 | blender4-cli | apt Blender 4.0 binary (GUI-less `blender -b`), for .blend files needing the full app | `blender -b file.blend -P script.py` | always | verified |
 | edge-tts | Microsoft neural voices (free), 400+ voices incl. Egyptian/Gulf/MSA Arabic, word timings for captions | narration, voice-overs, audio versions of docs `wb say "text" out.mp3 --voice ar-EG-SalmaNeural` Needs speech.platform.bing.com and proxy CA in certifi (bootstrap). AndrewMultilingual voice fails; Aria/Guy/Ryan/Salma/Shakir work. | always | verified |
 | espeak-ng | offline robotic TTS fallback |  | always | verified |
-| piper-tts | offline neural TTS (self-hosted) |  | always | verified (lib); blocked until Hugging Face CDN hosts are allowed (voice models) |
-| faster-whisper | speech-to-text, transcription, caption timing, meeting/interview transcripts (EN/AR) |  | always | verified (lib); library installed; models need Hugging Face CDN hosts |
+| piper-tts | offline neural TTS (self-hosted) | `echo "text" | piper -m $WB_HOME/models/piper/ar_JO-kareem-medium.onnx -f out.wav  (also en_US-ryan-high)` | always | verified |
+| faster-whisper | speech-to-text, transcription, caption timing, meeting/interview transcripts (EN/AR) | `python -c "from faster_whisper import WhisperModel; m=WhisperModel('small', compute_type='int8')"  (models download on first use)` | always | verified |
 | ffmpeg | video/audio encode, mux, loudness normalisation, burned captions (libass) |  | always | verified |
 | sox | audio effects/synthesis CLI |  | always | verified |
 | product-demo-pipeline | spec.yaml -> scripted, narrated, scored, captioned 3D Blender MP4 + SRT + poster | product demos, explainer videos, ads, proof-of-concept walkthroughs `wb demo spec.yaml OUT [--preview]` | always | verified |
+| explainer-pipeline | screenshots + statement cards + pain/fix splits -> narrated 1080p walkthrough with zooms, callouts, music, captions (fast, 2D) | product walkthroughs, proof-of-concept demos for busy stakeholders, pain-point -> solution stories, social ads `wb explain spec.yaml OUT` | always | verified |
 | moviepy-pillow-opencv | 2D compositing, image generation, frame processing, Arabic text shaping (Pillow+raqm) |  | always | verified |
 
 ## Docs And Design
@@ -38,7 +39,7 @@ Status: **verified** = smoke test passed today; **FAILED** = see notes; connecto
 |---|---|---|---|---|
 | data-stack | pandas, polars, duckdb, networkx (ONA/sociograms), matplotlib, plotly+kaleido |  | always | verified |
 | web-extract | httpx, trafilatura, beautifulsoup4, feedparser, playwright (Chromium in /opt/pw-browsers) |  | always | verified |
-| vector-memory | lancedb + fastembed local semantic search over documents |  | always | verified (lib); embedding models need Hugging Face CDN hosts |
+| vector-memory | lancedb + fastembed local semantic search over documents |  | always | verified |
 | playwright-mcp | MCP server for browser automation inside the container | `npx @playwright/mcp (from /opt/wb)` | on-demand | verified |
 
 ## Connectors
