@@ -1,0 +1,43 @@
+# Reference example for the motion pipeline: a 60-second product demo for a busy decision-maker.
+# Fictional product and SAMPLE data (labelled on screen). Structure: hook -> stakes -> pain -> reveal -> 3 proofs -> result -> ask.
+output_name: northwind_tracker_demo
+voice: {engine: kokoro, voice: af_heart, speed: 1.0, whisper_lang: en}
+captions: true
+progress: true
+lead_in: 0.5
+tail: 0.8
+music:
+  model: facebook/musicgen-medium
+  prompt: "modern minimal product launch music, warm felt piano motif, soft analog synth pads, subtle deep sub bass, crisp light electronic percussion, optimistic and calm, polished clean mix, 100 bpm"
+  level_db: -16
+  seed: 11
+scenes:
+  - id: hook
+    narration: "Most hiring teams don't lose great candidates to competitors."
+    pad_before: 0.6
+    pad_after: 0.2
+  - id: silence
+    narration: "They lose them to silence."
+    pad_before: 0.15
+    pad_after: 0.9
+  - id: pain
+    narration: "A CV waits nine days in someone's inbox. Nobody is sure who called whom. And every Monday, someone rebuilds the same status report, by hand."
+    pad_after: 0.7
+  - id: reveal
+    narration: "Northwind Tracker puts every role, every candidate, and every conversation in one live pipeline."
+    pad_after: 0.8
+  - id: move
+    narration: "Drag a candidate forward, and the hiring manager sees it the same second. No emails. No chasing."
+    pad_after: 0.8
+  - id: alert
+    narration: "If anyone goes quiet for five days, the tracker flags them, before they drift away."
+    pad_after: 0.8
+  - id: report
+    narration: "And Monday's report builds itself: time to hire, where candidates stall, and which sources actually deliver."
+    pad_after: 0.9
+  - id: result
+    narration: "In this sample team, time to shortlist fell from twelve days to five."
+    pad_after: 1.0
+  - id: ask
+    narration: "Let's run a two-week pilot on one open role. If it doesn't save your team time, we stop."
+    pad_after: 1.6

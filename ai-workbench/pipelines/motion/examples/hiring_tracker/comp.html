@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../lib/motion.css">
+<style>
+  :root { --accent: #3B5BFD; --accent-2: #12B886; }
+  .brand { position: absolute; left: 72px; top: 56px; display: flex; align-items: center; gap: 14px; font-weight: 650; font-size: 26px; letter-spacing: -.01em; z-index: 80; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: conic-gradient(from 200deg, var(--accent), #7B8CFF, var(--accent-2), var(--accent)); }
+  .sample { position: absolute; right: 72px; top: 60px; font-size: 20px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; z-index: 80; }
+
+  /* hook */
+  .hook-line { font-size: 112px; font-weight: 700; letter-spacing: -.045em; line-height: 1.02; max-width: 1500px; }
+  .silence { font-size: 150px; font-weight: 750; letter-spacing: -.05em; }
+  .silence .quiet { color: var(--muted); }
+  .clock { margin-top: 18px; display: inline-flex; gap: 14px; align-items: center; font: 600 30px var(--font); color: var(--bad);
+    background: color-mix(in oklab, var(--bad) 10%, white); padding: 14px 26px; border-radius: 999px; }
+
+  /* pain cards */
+  .pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 70px; }
+  .pain { padding: 44px 44px 48px; min-height: 380px; display: flex; flex-direction: column; gap: 22px; }
+  .pain .ico { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-size: 36px; background: #F3F2EE; }
+  .pain .big { font-size: 72px; font-weight: 700; letter-spacing: -.04em; }
+  .pain .txt { font-size: 32px; line-height: 1.3; color: var(--muted); font-weight: 500; }
+  .pain.dim { animation: dim .5s ease calc((var(--s) + var(--x)) * 1s) forwards; }
+  @keyframes dim { to { opacity: .35; } }
+
+  /* app window + board */
+  .app { left: 210px; top: 150px; width: 1500px; height: 840px; }
+  .board { position: absolute; left: 0; top: 52px; right: 0; bottom: 0; background: #FAFAF8; }
+  .col { position: absolute; top: 24px; width: 330px; }
+  .col h4 { font-size: 19px; font-weight: 650; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; display: flex; justify-content: space-between; padding: 0 6px 14px; }
+  .cand { position: absolute; left: 0; width: 330px; height: 104px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+    display: grid; grid-template-columns: 52px 1fr; gap: 4px 14px; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.03); }
+  .av { grid-row: span 2; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff; }
+  .nm { font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+  .rl { font-size: 18px; color: var(--muted); }
+  .badge { position: absolute; right: 14px; top: 14px; font-size: 15px; font-weight: 700; padding: 5px 10px; border-radius: 8px; }
+  .badge.warn { color: #B4580B; background: #FFF1E3; top: -16px; right: 12px; border: 1px solid #F8D3AE; }
+  .badge.ok { color: #0B7A5C; background: #E3F7EF; }
+  .toast { position: absolute; right: 36px; bottom: 36px; width: 470px; padding: 22px 24px; z-index: 30; display: flex; gap: 16px; align-items: center; font-size: 22px; }
+  .toast .ok { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-2); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .ring { position: absolute; border-radius: 20px; border: 4px solid var(--warn); box-shadow: 0 0 0 10px color-mix(in oklab, var(--warn) 18%, transparent); z-index: 20; }
+  .zoomwrap { position: absolute; inset: 0; transform-origin: 0 0; }
+  .side-title { position: absolute; left: 0; top: 0; }
+
+  /* report */
+  .kpis { position: absolute; left: 40px; right: 40px; top: 90px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .kpi { padding: 30px 34px; }
+  .kpi .lbl { font-size: 20px; color: var(--muted); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .kpi .val { font-size: 76px; font-weight: 700; letter-spacing: -.04em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 20px; color: var(--muted); }
+  .chart { position: absolute; left: 40px; right: 40px; top: 360px; bottom: 40px; padding: 30px 40px; }
+  .chart h5 { font-size: 22px; font-weight: 650; margin-bottom: 18px; }
+  .bars { position: absolute; left: 40px; right: 40px; bottom: 70px; top: 90px; display: flex; align-items: flex-end; gap: 40px; }
+  .bar { flex: 1; border-radius: 12px 12px 4px 4px; background: #A9B8FF; transform-origin: bottom; position: relative;
+    animation: grow 1s var(--ease) calc((var(--s) + var(--o)) * 1s) both; }
+  .bar.hot { background: var(--accent); }
+  .bar span { position: absolute; bottom: -42px; left: 0; right: 0; text-align: center; font-size: 19px; color: var(--muted); font-weight: 600; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+
+  /* result */
+  .delta { display: flex; align-items: center; gap: 80px; }
+  .num { font-size: 260px; font-weight: 760; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 64px; letter-spacing: -.02em; font-weight: 600; color: var(--muted); margin-left: 16px; }
+  .arrow { font-size: 120px; color: var(--muted); }
+
+  /* ask */
+  .ask-card { padding: 70px 90px; display: flex; flex-direction: column; gap: 26px; align-items: center; text-align: center; }
+  .cta { display: inline-flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 650; color: #fff; background: var(--ink); padding: 22px 40px; border-radius: 999px; }
+</style>
+<script src="../../lib/motion.js"></script>
+</head>
+<body>
+<div class="stage">
+  <div class="bg-mesh"></div>
+
+  <!-- 1. HOOK -->
+  <section class="scene" data-scene="hook">
+    <div class="center">
+      <div class="hook-line" data-split="0.15" data-step="0.075">Great candidates aren't lost to <span class="accent">competitors.</span></div>
+    </div>
+  </section>
+
+  <!-- 2. SILENCE -->
+  <section class="scene" data-scene="silence">
+    <div class="center">
+      <div class="silence in blur" data-o="0.05">They're lost to <span class="quiet">silence.</span></div>
+      <div class="clock in up" data-o="w:silence"><span class="dot"></span> Last contact: 9 days ago</div>
+    </div>
+  </section>
+
+  <!-- 3. PAIN -->
+  <section class="scene" data-scene="pain">
+    <div class="eyebrow in up" style="--o:.1">What it looks like today</div>
+    <div class="h-m in up" style="--o:.2; margin-top: 18px">Three quiet leaks in every hiring week.</div>
+    <div class="pains">
+      <div class="card pain in up dim" data-o="w:cv" style="--x:3.4">
+        <div class="ico">✉︎</div><div class="big">9 days</div><div class="txt">A CV waits in someone's inbox before anyone replies.</div>
+      </div>
+      <div class="card pain in up dim" data-o="w:nobody" style="--x:5.4">
+        <div class="ico">☎︎</div><div class="big">Who called?</div><div class="txt">Nobody is sure who spoke to which candidate, or when.</div>
+      </div>
+      <div class="card pain in up" data-o="w:monday">
+        <div class="ico">▦</div><div class="big">Every Monday</div><div class="txt">The same status report, rebuilt by hand from five places.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. REVEAL: product name, then the live board rises in -->
+  <section class="scene" data-scene="reveal">
+    <div class="window app" data-track='[{"at":0,"y":700,"s":0.9,"o":0},{"at":"w:every","y":700,"s":0.9,"o":0},{"at":2.6,"y":0,"s":1,"o":1,"dur":1.1}]'>
+      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+      <div class="board" data-board="base"></div>
+    </div>
+    <div class="center" data-track='[{"at":0,"y":0,"o":1,"s":1},{"at":"w:every","y":0,"o":1,"s":1},{"at":2.3,"y":-160,"s":0.9,"o":0,"dur":0.8}]'>
+      <div class="in scale" style="--o:.3; display:flex; gap:22px; align-items:center"><div class="logo" style="width:84px;height:84px;border-radius:24px"></div>
+        <div class="h-l">Northwind Tracker</div></div>
+      <div class="lead in up" style="--o:.8">One live pipeline for every role and every candidate.</div>
+    </div>
+  </section>
+
+  <!-- 5. MOVE: drag a candidate from Screening to Interview, manager gets notified -->
+  <section class="scene" data-scene="move">
+    <div class="window app">
+      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+      <div class="board" data-board="move"></div>
+      <!-- the dragged card (sits over Screening slot 0, ends at Interview slot 0) -->
+      <div class="cand" style="left:390px; top:124px; z-index:12" data-track='[{"at":0,"x":0,"y":0,"r":0,"s":1},{"at":"w:candidate","x":0,"y":0,"r":0,"s":1},{"at":1.35,"x":0,"y":-8,"r":-2.5,"s":1.04,"dur":0.25},{"at":2.3,"x":354,"y":-8,"r":2,"s":1.04,"dur":0.95},{"at":2.6,"x":354,"y":0,"r":0,"s":1,"dur":0.3}]'>
+        <div class="av" style="background:#7C5CFF">LH</div><div class="nm">Lina Haddad</div><div class="rl">Senior Accountant</div>
+        <div class="badge ok in fade" data-o="2.6">Interview</div>
+      </div>
+      <div class="toast card in up" data-o="w:manager"><div class="ok">✓</div><div><b>Sara (hiring manager)</b> was notified<br><span class="muted">Lina moved to Interview · just now</span></div></div>
+      <div class="cursor" data-track='[{"at":0,"x":1100,"y":700},{"at":"w:candidate","x":1100,"y":700},{"at":1.3,"x":540,"y":185,"dur":0.8,"click":true},{"at":2.3,"x":894,"y":177,"dur":0.95},{"at":3.4,"x":1010,"y":420,"dur":0.9}]'>
+        <svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2l7.5 19 2.6-8.1L21 10.3z" fill="#14161B" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ALERT: zoom into the board, the quiet candidate gets flagged -->
+  <section class="scene" data-scene="alert">
+    <div class="window app">
+      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / pipeline</span></div>
+      <div style="position:absolute; left:0; top:52px; right:0; bottom:0; overflow:hidden; background:#FAFAF8">
+        <div class="zoomwrap" data-track='[{"at":0,"x":0,"y":0,"s":1},{"at":"w:quiet","x":0,"y":0,"s":1},{"at":2.4,"x":198,"y":-42,"s":1.8,"dur":1.3}]'>
+          <div class="board" data-board="alert" style="top:0"></div>
+          <div class="ring in scale" data-o="w:flags" style="left:30px; top:184px; width:342px; height:116px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. REPORT: the Monday report builds itself -->
+  <section class="scene" data-scene="report">
+    <div class="window app">
+      <div class="bar"><i></i><i></i><i></i><span class="url">tracker.northwind.app / weekly report</span></div>
+      <div class="board">
+        <div class="kpis">
+          <div class="card kpi in up" data-o="0.4"><div class="lbl">Time to hire</div><div class="val"><span data-count="23" data-at="w:time" data-dur="1.4" data-suffix=" days"></span></div><div class="sub">median, last 90 days</div></div>
+          <div class="card kpi in up" data-o="0.55"><div class="lbl">Stalled at screening</div><div class="val" style="color:#B4580B"><span data-count="7" data-at="w:stall" data-dur="1"></span></div><div class="sub">candidates waiting over 5 days</div></div>
+          <div class="card kpi in up" data-o="0.7"><div class="lbl">Best source</div><div class="val"><span data-count="41" data-at="w:sources" data-dur="1.2" data-suffix="%"></span></div><div class="sub">of hires came from referrals</div></div>
+        </div>
+        <div class="card chart in up" data-o="0.85">
+          <h5>Hires by source, this quarter</h5>
+          <div class="bars">
+            <div class="bar hot" style="height:92%" data-o="1.20"><span>Referrals</span></div>
+            <div class="bar" style="height:58%" data-o="1.32"><span>LinkedIn</span></div>
+            <div class="bar" style="height:40%" data-o="1.44"><span>Job boards</span></div>
+            <div class="bar" style="height:26%" data-o="1.56"><span>Agencies</span></div>
+            <div class="bar" style="height:14%" data-o="1.68"><span>Careers page</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. RESULT -->
+  <section class="scene" data-scene="result">
+    <div class="center">
+      <div class="eyebrow in up" style="--o:.2">Time to shortlist · sample team</div>
+      <div class="delta">
+        <div class="num in up muted" data-o="0.7">12<small>days</small></div>
+        <div class="arrow in fade" data-o="w:shortlist">→</div>
+        <div class="num in scale accent" data-o="w:to"><span data-count="5" data-from="12" data-at="w:to" data-dur="0.9"></span><small>days</small></div>
+      </div>
+      <div class="lead in fade" style="--o:3.6">Sample data, for illustration.</div>
+    </div>
+  </section>
+
+  <!-- 9. ASK -->
+  <section class="scene" data-scene="ask">
+    <div class="center">
+      <div class="card ask-card in scale" style="--o:.2">
+        <div class="eyebrow">The ask</div>
+        <div class="h-l" style="font-size:84px; white-space:nowrap" data-split="0.35" data-step="0.06">A two-week pilot on <span class="accent">one open role.</span></div>
+        <div class="lead in up" data-o="w:save">If it doesn't save your team time, we stop.</div>
+        <div class="cta in up" data-o="w:stop">Reply “pilot” to start</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="brand in fade" style="--s:0; --o:5"><div class="logo"></div>Northwind</div>
+  <div class="sample in fade" style="--s:0; --o:18">Sample product · sample data</div>
+  <div class="grain"></div>
+</div>
+
+<script>
+/* Pipeline board, drawn once per scene that needs it. Columns at x = 36 + 354*i, cards at y = 72 + 118*k (board coords). */
+const COLS = ["Applied", "Screening", "Interview", "Offer"];
+const C = {
+  Applied:   [["AK","Ahmed Kamal","Financial Analyst","#0EA5E9"],["OF","Omar Farouk","Payroll Specialist","#F59E0B", "quiet"],["MN","Mariam Nabil","Tax Associate","#10B981"],["YS","Youssef Saad","Accounts Payable","#6366F1"]],
+  Screening: [["LH","Lina Haddad","Senior Accountant","#7C5CFF","drag"],["NA","Nour Adel","FP&A Analyst","#EC4899"],["KR","Karim Rashed","Auditor","#14B8A6"]],
+  Interview: [["HS","Hana Salem","Finance Manager","#F97316"],["TM","Tarek Mostafa","Controller","#3B82F6"]],
+  Offer:     [["DF","Dina Fawzy","Treasury Lead","#22C55E"]],
+};
+document.querySelectorAll("[data-board]").forEach((b) => {
+  const mode = b.dataset.board;
+  COLS.forEach((name, i) => {
+    const col = document.createElement("div"); col.className = "col"; col.style.left = (36 + 354 * i) + "px";
+    let list = C[name].slice();
+    if (mode === "move" && name === "Screening") list = list.filter((c) => c[4] !== "drag");
+    col.innerHTML = `<h4><span>${name}</span><span>${C[name].length}</span></h4>`;
+    list.forEach((c, k) => {
+      const shift = mode === "move" && name === "Interview";
+      const el = document.createElement("div"); el.className = "cand";
+      el.style.top = (48 + 118 * k) + "px";
+      if (shift) el.dataset.track = JSON.stringify([{at: 0, y: 0}, {at: 1.9, y: 0}, {at: 2.5, y: 118, dur: .5}]);
+      if (mode === "move" && name === "Screening") el.dataset.track = JSON.stringify([{at: 0, y: 118}, {at: 1.4, y: 118}, {at: 1.9, y: 0, dur: .45}]);
+      if (mode === "alert" && c[4] !== "quiet") { el.classList.add("out"); el.dataset.x = "w:flags"; }
+      el.innerHTML = `<div class="av" style="background:${c[3]}">${c[0]}</div><div class="nm">${c[1]}</div><div class="rl">${c[2]}</div>` +
+        (mode === "alert" && c[4] === "quiet" ? `<div class="badge warn in scale" data-o="w:flags">No contact · 5 days</div>` : "");
+      col.appendChild(el);
+    });
+    b.appendChild(col);
+  });
+});
+/* .out needs --x from data-x once the timeline is known */
+const _init = M.init; M.init = function (tl) {
+  _init(tl);
+  tl.scenes.forEach((s) => document.querySelectorAll(`[data-scene="${s.id}"] [data-x]`).forEach((n) => {
+    const w = (tl.words || []).find((w) => w.t >= s.start && w.w.toLowerCase().startsWith(n.dataset.x.slice(2)));
+    n.style.setProperty("--x", w ? w.t - s.start : 0);
+  }));
+  document.getAnimations().forEach((a) => a.pause());
+};
+</script>
+</body>
+</html>

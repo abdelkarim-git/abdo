@@ -18,7 +18,7 @@ media:
     tier: always
     test: blender --version | head -1
   - id: edge-tts
-    what: Microsoft neural voices (free), 400+ voices incl. Egyptian/Gulf/MSA Arabic, word timings for captions
+    what: "Microsoft neural voices (free), 400+ voices incl. Egyptian/Gulf/MSA Arabic. English sounds unnatural to Abdo: use Kokoro for English, edge-tts for Arabic until a better Arabic voice is proven"
     use_when: narration, voice-overs, audio versions of docs
     how: wb say "text" out.mp3 --voice ar-EG-SalmaNeural
     tier: always
@@ -46,15 +46,32 @@ media:
     what: audio effects/synthesis CLI
     tier: always
     test: sox --version
+  - id: motion-pipeline
+    what: "STANDARD for all demo, explainer and ad videos: HTML/CSS motion design rendered frame-exact in Chromium, Kokoro voice, Whisper-checked captions, MusicGen score, sidechain mix at -14 LUFS, QA report"
+    use_when: any video Abdo will show to anyone. Follow pipelines/motion/STANDARD.md (Plan -> Validate -> Execute, SMART gates)
+    how: wb motion COMP_DIR OUT --validate, then wb motion COMP_DIR OUT
+    deps: [kokoro, faster-whisper, musicgen, playwright, ffmpeg]
+    tier: always
+    test: python -I $WB_REPO/pipelines/motion/make_motion.py --help
+  - id: kokoro-tts
+    what: natural open-source English TTS (Kokoro-82M ONNX), ~3x faster than real time on CPU; voices af_heart, am_michael, bf_emma
+    use_when: all English narration (replaced edge-tts after Abdo found it unnatural)
+    tier: always
+    test: python -I -c "import kokoro_onnx, os; assert os.path.getsize(os.environ['WB_HOME']+'/models/kokoro/kokoro-v1.0.onnx') > 1e8"
+  - id: musicgen
+    what: text-to-music (Meta MusicGen medium via transformers, CPU), ~21x real time; continuation for full-length scores
+    use_when: music beds for videos and ads (replaced the procedural synth score)
+    tier: always
+    test: $WB_HOME/ml/bin/python -I -c "import torch, transformers"
   - id: product-demo-pipeline
-    what: spec.yaml -> scripted, narrated, scored, captioned 3D Blender MP4 + SRT + poster
+    what: "spec.yaml -> 3D Blender MP4. Visual engine only: its audio (edge-tts + synth score) is below the standard; use the motion pipeline's voice and music"
     use_when: product demos, explainer videos, ads, proof-of-concept walkthroughs
     how: wb demo spec.yaml OUT [--preview]
     deps: [blender5, edge-tts, ffmpeg, pillow]
     tier: always
     test: python -I $WB_REPO/pipelines/product_demo/make_demo.py --help
   - id: explainer-pipeline
-    what: screenshots + statement cards + pain/fix splits -> narrated 1080p walkthrough with zooms, callouts, music, captions (fast, 2D)
+    what: "DRAFT quality only (internal previews): screenshots + cards -> quick 1080p walkthrough. Below the standard for anything Abdo sends"
     use_when: product walkthroughs, proof-of-concept demos for busy stakeholders, pain-point -> solution stories, social ads
     how: wb explain spec.yaml OUT
     deps: [edge-tts, ffmpeg, pillow]

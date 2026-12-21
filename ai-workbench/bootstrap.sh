@@ -46,16 +46,30 @@ for f in en/en_US/ryan/high/en_US-ryan-high.onnx ar/ar_JO/kareem/medium/ar_JO-ka
   done
 done
 
+# 2c. Natural English voice: Kokoro-82M (ONNX)
+VIRTUAL_ENV="$WB/venv" uv pip install -q kokoro-onnx soundfile || log "kokoro install failed"
+mkdir -p "$WB/models/kokoro"
+for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+  [ -s "$WB/models/kokoro/$f" ] || curl -sfSL -o "$WB/models/kokoro/$f" "https://huggingface.co/fastrtc/kokoro-onnx/resolve/main/$f" || { rm -f "$WB/models/kokoro/$f"; log "kokoro $f not downloaded"; }
+done
+
 # 3. Blender 5 as a Python module (bpy wheel from PyPI, needs Python 3.11)
 if [ "$TIER" = all ]; then
   [ -x "$WB/py311/bin/python" ] || uv venv -q --python 3.11 "$WB/py311"
   "$WB/py311/bin/python" -c 'import bpy' 2>/dev/null || VIRTUAL_ENV="$WB/py311" uv pip install -q bpy numpy || log "bpy install failed (apt blender 4.x still available)"
 fi
 
+# 3b. ML env (PyTorch CPU + transformers) for MusicGen music generation (~6 GB, media tier only)
+if [ "$TIER" = all ]; then
+  [ -x "$WB/ml/bin/python" ] || uv venv -q --python 3.11 "$WB/ml"
+  "$WB/ml/bin/python" -c 'import torch, transformers, scipy, soundfile' 2>/dev/null || VIRTUAL_ENV="$WB/ml" uv pip install -q torch torchaudio transformers scipy soundfile || log "ml env failed"
+fi
+
 # 4. Node tools
 if [ ! -d "$WB/node_modules/@marp-team" ]; then
   (cd "$WB" && { [ -f package.json ] || npm init -y >/dev/null; } && npm i -s @mermaid-js/mermaid-cli @marp-team/marp-cli @playwright/mcp >/dev/null) || log "npm had errors"
 fi
+[ -d "$WB/node_modules/@fontsource-variable/inter" ] || (cd "$WB" && npm i -s @fontsource-variable/inter @fontsource/ibm-plex-sans-arabic @fontsource-variable/jetbrains-mono >/dev/null) || log "fonts failed"
 
 # 5. Environment file + CLI on PATH
 CHROME=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)

@@ -12,6 +12,7 @@ case "$cmd" in
   scout)     "$PY" -I "$WB_REPO/bin/scout.py" "$@" ;;
   demo)      "$PY" -I "$WB_REPO/pipelines/product_demo/make_demo.py" "$@" ;;
   explain)   "$PY" -I "$WB_REPO/pipelines/explainer/make_explainer.py" "$@" ;;
+  motion)    "$PY" -I "$WB_REPO/pipelines/motion/make_motion.py" "$@" ;;
   say)       # wb say "text" out.mp3 [--voice V]
              text=$1; out=$2; shift 2; voice=en-US-AriaNeural
              [ "${1:-}" = "--voice" ] && voice=$2
@@ -29,6 +30,7 @@ wb bootstrap            install/repair everything into /opt/wb (idempotent)
 wb doctor [--quick]     run every registry smoke test, rewrite registry/REGISTRY.md
 wb scout                check registry tools for new releases + scan for new candidates
 wb demo SPEC OUT [--preview]   animated 3D product demo video (Blender+voice+music+captions)
+wb motion COMP OUT [--validate]  STANDARD video pipeline: motion-designed 1080p, Kokoro voice, MusicGen score (see pipelines/motion/STANDARD.md)
 wb explain SPEC OUT     fast 2D walkthrough video from screenshots, cards, pain/fix splits
 wb say TEXT OUT.mp3 [--voice V]  neural narration (+ .vtt captions)
 wb voices [filter]      list voices, e.g. wb voices ar-
