@@ -29,7 +29,7 @@ Two further hard rules from Abdo (2026-12-21):
 - Deliver MP4, poster, and a covering message draft for Abdo to send (never send it yourself). Offer a 9:16 cut for social.
 
 ## Rules
-- Voice: anything sent to Celia, a client or the public uses Abdo's recorded voice, a consented clone of it, or a hired voice actor. Kokoro is for drafts and timing only. Never synthesize Qur'anic recitation.
+- Voice: synthetic narration by decision of Abdo (2026-12-22): Kokoro `af_heart` for English, edge-tts `ar-EG-SalmaNeural` for Arabic. Never synthesize Qur'anic recitation.
 - Sound: internal and training videos have no music under narration, only a short intro and outro bed. Marketing music fits the brand. UI sounds only on real on-screen actions; no decorative whooshes.
 - Visuals: the real product captured in the browser and driven by a script, never mock-up UI in a final. Type and colour come from the product or brand. Motion lands on the spoken word.
 - Honesty: label sample products and sample data on screen; real client numbers only from Abdo or the source system.

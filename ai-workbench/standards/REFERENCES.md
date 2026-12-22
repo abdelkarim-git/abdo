@@ -29,13 +29,11 @@ Even the references slip ("collaborate seamlessly", "empower your team"). Our wr
 ## 3. Voice
 
 - Floor: the Apple Support narration. It is a human voice actor: neutral, unhurried, with no upward inflection and no "announcer" energy.
-- Kokoro (what we have now) sits below that floor for client-facing work. Use it only for drafts and timing.
-- For anything that goes to Celia, a client or the public, use one of these, in this order:
-  1. Abdo's own recorded voice.
-  2. A voice clone of Abdo made from a short sample, with his consent (an open model such as Qwen3-TTS).
-  3. A hired voice actor.
-
-  Synthetic stock voices are for drafts only.
+- Decision (Abdo, 2026-12-22): narration uses a synthetic voice. Voice cloning is set aside; the tools stay in the registry if he asks again.
+- English: Kokoro `af_heart` (the voice in the validated walkthrough). Alternatives in the same engine: `am_michael`, `bm_george`.
+- Arabic: edge-tts `ar-EG-SalmaNeural` (Egyptian and MSA), checked with Whisper on every run.
+- Pacing and delivery still follow the Apple Support floor: 2.2-2.6 words per second, natural pauses, no announcer energy.
+- Never synthesize Qur'anic recitation.
 
 ## 4. Visuals
 
