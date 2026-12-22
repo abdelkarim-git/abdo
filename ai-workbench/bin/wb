@@ -6,6 +6,9 @@ export WB_REPO
 [ -f /opt/wb/env.sh ] && . /opt/wb/env.sh
 PY="${WB_HOME:-/opt/wb}/venv/bin/python"
 cmd=${1:-help}; shift || true
+if [ ! -x "$PY" ] && [ "$cmd" != bootstrap ] && [ "$cmd" != help ]; then
+  echo "wb: workbench not installed in this container yet. Run: wb bootstrap  (or WB_TIER=core wb bootstrap to skip Blender/ML)" >&2; exit 2
+fi
 case "$cmd" in
   bootstrap) bash "$WB_REPO/bootstrap.sh" "$@" ;;
   doctor)    "$PY" -I "$WB_REPO/bin/doctor.py" "$@" ;;

@@ -3,7 +3,7 @@
 This folder (`ai-workbench/` in the public repo `abdelkarim-git/abdo`) is Abdo's durable AI working environment. Never commit secrets here: the repo is public. Container disks are wiped, so everything that must survive lives here (code, registry, pipelines, skill sources) or in project memory.
 
 ## Start of any session that needs tools
-1. `git clone --depth 1 https://github.com/abdelkarim-git/abdo ~/abdo` if missing, then `bash ~/abdo/ai-workbench/bootstrap.sh` (idempotent; ~5 min cold, seconds warm). Then `. /opt/wb/env.sh`.
+1. `git clone --depth 1 https://github.com/abdelkarim-git/abdo ~/abdo` if missing, then `bash ~/abdo/ai-workbench/bootstrap.sh` (idempotent; ~5 min cold, seconds warm). Then `. /opt/wb/env.sh`. The Default environment's setup script only clones the repo and links `wb` (under 1 s), so new threads start fast; run the bootstrap on demand when a task needs the tools. Never put the bootstrap back in the setup script: it exceeded the 600 s startup limit on 2026-12-22.
 2. `wb doctor --quick` only when you need to know what works today; it rewrites `registry/REGISTRY.md`.
 3. Read `registry/REGISTRY.md` to pick tools. Prefer a pipeline (`wb demo`, …) over ad-hoc scripts.
 
