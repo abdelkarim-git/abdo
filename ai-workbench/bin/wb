@@ -28,6 +28,8 @@ case "$cmd" in
   deck)      marp --no-stdin "$1" --allow-local-files ${2:+-o "$2"} ;;
   tomd)      markitdown "$1" ;;
   ocr)       tesseract "$1" - -l "${2:-ara+eng}" ;;
+  ocr-ar)    "$PY" -I "$WB_REPO/bin/ocr_ar.py" "$@" ;;
+  quran)     "$PY" -I "$WB_REPO/bin/quran_mcp.py" "$@" ;;
   registry)  cat "$WB_REPO/registry/REGISTRY.md" ;;
   help|*)    cat <<EOF
 wb bootstrap            install/repair everything into /opt/wb (idempotent)
@@ -43,6 +45,8 @@ wb diagram IN.mmd OUT.svg   Mermaid diagram
 wb deck IN.md [OUT.pdf|.pptx]  Marp slide deck
 wb tomd FILE            any document to Markdown
 wb ocr IMAGE [langs]    OCR (default ara+eng)
+wb ocr-ar FILE [-o OUT] [--pages 3-7] [--plain|--markdown]   Arabic books and scans, tashkeel kept (~1 min a page)
+wb quran TOOL [JSON]    Quran Foundation: text, translations, tafsir, morphology; wb quran tools lists them
 wb registry             print the capability registry
 EOF
   ;;

@@ -21,11 +21,12 @@ if [ -n "$missing" ]; then
 fi
 
 # 2. Main Python env (3.12)
+# markitdown: its [all] extra needs a pre-release Azure package, so pip silently falls back to 0.1.5. List the extras instead.
 if [ ! -x "$WB/venv/bin/python" ]; then uv venv -q --python 3.12 "$WB/venv"; fi
 VIRTUAL_ENV="$WB/venv" uv pip install -q \
   edge-tts piper-tts faster-whisper moviepy pydub pillow opencv-python-headless numpy scipy \
   matplotlib plotly kaleido pandas polars duckdb networkx openpyxl python-docx python-pptx \
-  reportlab weasyprint pymupdf "markitdown[all]" fastembed lancedb arabic-reshaper python-bidi \
+  reportlab weasyprint pymupdf "markitdown[pdf,docx,pptx,xls,xlsx,outlook,audio-transcription,youtube-transcription]>=0.1.10" fastembed lancedb arabic-reshaper python-bidi \
   pyarabic playwright jinja2 pyyaml rich typer httpx beautifulsoup4 trafilatura feedparser \
   || log "pip core had errors"
 # faster-whisper 1.2 passes av.open(metadata_errors=...), removed after PyAV 16
