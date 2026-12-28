@@ -4,22 +4,6 @@
 # `wb doctor` re-runs every `test` and rewrites status/tested in REGISTRY.md.
 
 media:
-  - id: qwen3-tts-clone
-    what: Qwen3-TTS 0.6B-Base zero-shot voice cloning (Apache 2.0), English and 9 other languages, no Arabic
-    use_when: English narration in Abdo's own voice (consented), once he approves the sample
-    how: /opt/wb/ml/bin/python -I script.py  # Qwen3TTSModel.create_voice_clone_prompt(ref_audio, ref_text) then generate_voice_clone(..., max_new_tokens=400)
-    deps: [ml venv, qwen-tts, HF model Qwen/Qwen3-TTS-12Hz-0.6B-Base (2.5 GB)]
-    tier: on-demand (WB_VOICE_CLONE=1 in bootstrap)
-    test: /opt/wb/ml/bin/python -I -c "import qwen_tts"
-    notes: "About 5-6x slower than realtime on 4 CPU cores. ref_text must match the reference clip word for word; cut the clip with -ss before -i and check its loudness (a silent clip still 'works' and gives a stranger's voice). Voice recordings never go in this public repo."
-  - id: chatterbox-multilingual
-    what: Chatterbox multilingual TTS with zero-shot cloning (MIT), 23 languages incl. Arabic
-    use_when: Arabic narration in Abdo's voice; MSA tested well, Egyptian weaker
-    how: /opt/wb/tts/bin/python -I script.py  # ChatterboxMultilingualTTS.from_pretrained(device="cpu").generate(text, language_id="ar", audio_prompt_path=ref)
-    deps: [tts venv (py3.11), chatterbox-tts 0.1.7, setuptools<81 for perth watermarker, HF ResembleAI/chatterbox (~3 GB)]
-    tier: on-demand (WB_VOICE_CLONE=1 in bootstrap)
-    test: /opt/wb/tts/bin/python -I -c "import perth, chatterbox.mtl_tts"
-    notes: "About 4-8x slower than realtime on CPU. Output carries the Perth audio watermark. Never use for Qur'anic recitation."
   - id: blender5
     what: Blender 5 as a Python module (bpy), Cycles CPU rendering, procedural 3D scenes and animation
     use_when: 3D product shots, animated demos, logo reveals, data sculptures
@@ -132,9 +116,17 @@ docs_and_design:
     tier: always
     test: markitdown --help >/dev/null
   - id: ocr
-    what: tesseract OCR English + Arabic, poppler PDF tools
+    what: tesseract OCR English + Arabic, poppler PDF tools. Fast (1 s a page); loses tashkeel, so use ocr-arabic for Arabic books
     tier: always
     test: tesseract --list-langs | grep -q ara
+  - id: ocr-arabic
+    what: "Arabic book and scan OCR that keeps the printed tashkeel (Nuqta-Arabic-OCR 0.8B, Apache 2.0, llama.cpp on CPU, offline)"
+    use_when: turning scanned Arabic books, PDFs or photos into text, above all vocalised or classical pages; tesseract (wb ocr) for a quick look
+    how: wb ocr-ar book.pdf --pages 3-7 -o out.txt  (--plain drops tashkeel, --markdown keeps headings and tables)
+    deps: [cmake and a C++ compiler, llama.cpp source from PyPI, 770 MB model from Hugging Face; first use installs them]
+    tier: on-demand
+    test: wb ocr-ar --help
+    notes: "Tested 2026-12-27 on 6 book pages from Misraj-DocOCR: 1.8% of characters wrong against 16.6% for tesseract; counting tashkeel, 3.3% against 23.1%. About 1 minute a page, 2 GB RAM. It can drop or add a few vowel marks, so proofread anything quoted. Its authors warn that it adds marks on Qur'anic script: never take ayat from it. Its tables can lose or reorder columns."
   - id: graphviz-inkscape
     what: graph layout (dot), vector editing/export (inkscape CLI)
     tier: always
@@ -157,6 +149,14 @@ data_and_research:
     what: lancedb + fastembed local semantic search over documents
     tier: always
     test: python -I -c "import lancedb, fastembed"
+  - id: quran-foundation-mcp
+    what: "Quran Foundation's MCP server (mcp.quran.ai): mushaf text in several scripts, translations, 17 Arabic tafsirs, search, word morphology and concordance"
+    use_when: checking an ayah's wording, a root or lemma and its occurrences, or what the mufassirun say
+    how: "wb quran fetch_word_morphology '{\"ayah_key\": \"96:1\", \"word_position\": 1}'  (wb quran tools lists the rest)"
+    deps: [network access to mcp.quran.ai; free, no sign-in]
+    tier: always
+    test: wb quran fetch_quran '{"ayahs":["112:1"]}' | grep -q '"112:1"'
+    notes: "Third-party service: only send it references and search words. Its QPC Hafs text matched the Dīwān's mushaf on 75 of 75 ayat checked (2026-12-27), apart from ya being encoded as ي where the Dīwān has ى. The Dīwān's own mushaf stays the source for the Dīwān. No tafsir by Ibn ʿArabī in it."
   - id: playwright-mcp
     what: MCP server for browser automation inside the container
     how: npx @playwright/mcp (from /opt/wb)
@@ -199,4 +199,10 @@ plugins:  # claude.ai plugins; enabled = active in Abdo's account, suggested = i
 retired_or_skipped:
   - {id: eevee, why: "software GL only: ~19 s/frame vs Cycles ~2 s"}
   - {id: ollama-local-llm, why: "no GPU, 4 cores; Claude itself is the model. Revisit if a GPU box is attached"}
+  - {id: qwen3-tts-clone, why: "Abdo dropped voice cloning on 2026-12-22. WB_VOICE_CLONE=1 in bootstrap still installs it"}
+  - {id: chatterbox-multilingual, why: "same decision; Arabic cloning, WB_VOICE_CLONE=1 still installs it"}
+  - {id: jais-asr, why: "Arabic dialect speech-to-text, Apache 2.0 (Oct 2026), not installed: 5.7B parameters, 11.4 GB weights, its card asks for a 12 GB GPU. Revisit if a GPU box is attached or a small CPU build appears"}
+  - {id: silma-tts, why: "Arabic/English TTS, 150M, Apache 2.0, not installed: MSA only, and it speaks by cloning a reference clip. edge-tts Salma stays"}
+  - {id: givemotion, why: "HTML/JS video engine for agents (MIT, v0.1.x), not installed: does the job pipelines/motion already does"}
+  - {id: bpy-5.3, why: "bpy 5.1+ wheels need Python 3.13; 5.0.1 still passes and Blender is now draft-only. Move when a job needs it"}
   - {id: blender-mcp, why: "needs a GUI Blender; bpy scripting is more reliable headless"}
